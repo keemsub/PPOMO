@@ -1,5 +1,6 @@
 // 같이 걷는 동물 친구 그림. 이모지가 얼굴만 있는 동물(곰, 판다, 여우…)은 여기서 몸까지 그려요.
 // 모든 모양은 이 파일에서 직접 그린 독자 디자인이에요.
+// 새록이는 Pets.svg("saerok", 단계)처럼 자라는 단계(0 새싹, 1 봉오리, 2 꽃)를 줄 수 있어요.
 // 사용법: Pets.svg("bear") → 그림이 있으면 SVG 글자, 없으면 "" (그때는 이모지를 써요)
 (function () {
   const INK = "#3a2e2a";
@@ -134,19 +135,51 @@
     }),
   };
 
-  function svg(id) {
-    const art = PETS[id];
+
+  // 새록이: 뽀모트립 대표 캐릭터. 하얀 찹쌀떡 몸에 새싹 하나.
+  // stage 0 = 새싹, 1 = 봉오리 (집중 절반을 넘기면), 2 = 꽃 (집중을 마치면)
+  function saerok(stage = 0) {
+    const body = "#fffaf1", line = "#ecdcc8", leaf = "#86cf9d", leafD = "#5fb27f";
+    const sprout =
+      stage === 0
+        ? `<path d="M60 40 Q60 30 60 24" stroke="${leafD}" stroke-width="3" fill="none" stroke-linecap="round"/>` +
+          `<path d="M60 28 Q48 30 44 20 Q56 16 60 28Z" fill="${leaf}" stroke="${leafD}" stroke-width="1.3"/>` +
+          `<path d="M60 26 Q70 26 74 18 Q64 14 60 26Z" fill="${leaf}" stroke="${leafD}" stroke-width="1.3"/>`
+        : `<path d="M60 40 Q59 28 60 18" stroke="${leafD}" stroke-width="3" fill="none" stroke-linecap="round"/>` +
+          `<path d="M60 32 Q46 34 42 24 Q54 20 60 32Z" fill="${leaf}" stroke="${leafD}" stroke-width="1.3"/>` +
+          `<path d="M60 30 Q74 30 78 22 Q66 18 60 30Z" fill="${leaf}" stroke="${leafD}" stroke-width="1.3"/>` +
+          (stage === 1
+            ? `<ellipse cx="60" cy="14" rx="5" ry="6.5" fill="#ffc6d3" stroke="#f2a3b6" stroke-width="1.3"/><path d="M56 17 Q60 21 64 17" fill="${leaf}"/>`
+            : `<g transform="translate(60 13)"><g fill="#ffc6d3" stroke="#f2a3b6" stroke-width="1.2">` +
+              [0, 72, 144, 216, 288].map((a) => `<ellipse cx="0" cy="-6" rx="4.5" ry="6" transform="rotate(${a})"/>`).join("") +
+              `</g><circle r="3.5" fill="#ffd978"/></g>`);
+    const art =
+      `<g class="pet-legs"><ellipse cx="47" cy="107" rx="7" ry="4.5" fill="${body}" stroke="${line}" stroke-width="2"/>` +
+      `<ellipse cx="73" cy="107" rx="7" ry="4.5" fill="${body}" stroke="${line}" stroke-width="2"/></g>` +
+      sprout +
+      `<path d="M60 38 C36 38 22 60 22 80 C22 98 38 106 60 106 C82 106 98 98 98 80 C98 60 84 38 60 38Z" fill="${body}" stroke="${line}" stroke-width="2.2"/>` +
+      `<ellipse cx="40" cy="56" rx="6" ry="3.5" fill="#fff" transform="rotate(-35 40 56)"/>` +
+      `<ellipse cx="38" cy="83" rx="6" ry="3.6" fill="#ffb7b0" opacity=".65"/><ellipse cx="82" cy="83" rx="6" ry="3.6" fill="#ffb7b0" opacity=".65"/>` +
+      `<circle cx="46" cy="73" r="3.6" fill="${INK}"/><circle cx="74" cy="73" r="3.6" fill="${INK}"/>` +
+      `<circle cx="47.2" cy="71.6" r="1.2" fill="#fff"/><circle cx="75.2" cy="71.6" r="1.2" fill="#fff"/>` +
+      `<path d="M57 80 Q60 83.5 63 80" stroke="${INK}" stroke-width="1.8" fill="none" stroke-linecap="round"/>`;
+    // 시안은 120칸에 그렸어요. 다른 친구들과 같은 100칸에 맞춰 줄이고, 발을 바닥에 맞춰요.
+    return `<g transform="translate(-1.6 0) scale(0.86)">${art}</g>`;
+  }
+
+  function svg(id, stage = 0) {
+    const art = id === "saerok" ? saerok(stage) : PETS[id];
     return art
       ? `<svg class="pet-svg" viewBox="0 -4 100 104" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${art}</svg>`
       : "";
   }
 
   // 이모지 대신 그림을 넣어요 (그림이 없는 동물은 이모지 그대로)
-  function paint(el, character) {
-    const art = svg(character.id);
+  function paint(el, character, stage = 0) {
+    const art = svg(character.id, stage);
     if (art) el.innerHTML = art;
     else el.textContent = character.emoji;
   }
 
-  window.Pets = { svg, paint, ids: Object.keys(PETS) };
+  window.Pets = { svg, paint, ids: ["saerok", ...Object.keys(PETS)] };
 })();
