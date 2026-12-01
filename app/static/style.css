@@ -62,10 +62,12 @@ button { cursor: pointer; border: none; background: none; }
   left: 18px;
   right: 14px;
   display: flex;
-  justify-content: flex-end;
+  justify-content: space-between;
   align-items: center;
   z-index: 5;
 }
+.menu-btn { display: grid; place-items: center; color: var(--ink); }
+.menu-btn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
 .brand { font-weight: 800; font-size: 1.05rem; color: var(--ink); opacity: 0.85; }
 .top-actions { display: flex; gap: 8px; }
 .icon-btn {
@@ -381,11 +383,6 @@ button { cursor: pointer; border: none; background: none; }
 .time-presets .chip { background: #f7f1e9; padding: 8px 14px; }
 .time-presets .chip.active { background: var(--mint-soft); color: var(--mint-deep); box-shadow: inset 0 0 0 2px var(--mint); }
 #time-ok { width: 100%; }
-.support-link { display: flex; align-items: center; gap: 12px; margin-top: 18px; padding: 14px 16px; border-radius: 18px; background: #fff1e6; text-decoration: none; }
-.support-link b { display: block; font-size: 0.95rem; }
-.support-link small { display: block; color: var(--muted); font-size: 0.8rem; }
-.support-cup { font-size: 1.6rem; }
-.support-arrow { margin-left: auto; color: var(--muted); font-size: 1.4rem; }
 .legal-links { text-align: center; margin-top: 22px; }
 .legal-links a { color: inherit; }
 .danger { color: #c9605a; justify-self: start; }
@@ -825,3 +822,60 @@ button { cursor: pointer; border: none; background: none; }
 @keyframes pick-roll { 0%, 100% { transform: rotate(-12deg) translateY(0); } 50% { transform: rotate(14deg) translateY(-6px); } }
 @keyframes pick-step { 0%, 100% { opacity: 0.15; } 40% { opacity: 1; } }
 @keyframes pick-spin { to { transform: rotate(360deg); } }
+
+/* ---------- 왼쪽 메뉴 (☰) ---------- */
+.modal.drawer { justify-content: flex-start; align-items: stretch; }
+.drawer-panel {
+  width: min(86vw, 340px);
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: #fffdfa;
+  border-radius: 0 28px 28px 0;
+  box-shadow: 8px 0 32px rgb(120 95 60 / 16%);
+  padding-top: calc(14px + var(--safe-top));
+  animation: slide-in 0.28s cubic-bezier(.2, .9, .3, 1);
+}
+.drawer.closing { animation: fade 0.22s reverse forwards; }
+.drawer.closing .drawer-panel { animation: slide-in 0.22s ease-in reverse forwards; }
+@keyframes slide-in { from { transform: translateX(-100%); } }
+.drawer-head { display: flex; align-items: center; gap: 10px; padding: 4px 16px 12px 18px; }
+.drawer-logo { width: 36px; height: 36px; border-radius: 12px; flex: none; }
+.drawer-brand { flex: 1; min-width: 0; }
+.drawer-brand b { display: block; font-size: 1.08rem; letter-spacing: -0.3px; }
+.drawer-brand small { display: block; color: var(--muted); font-size: 0.78rem; }
+.drawer-scroll { flex: 1; overflow-y: auto; padding: 4px 18px calc(22px + var(--safe-bottom)); }
+.drawer .section-title { margin-top: 20px; }
+.drawer .segmented.grid2 { display: grid; grid-template-columns: 1fr 1fr; border-radius: 18px; }
+.drawer .segmented.grid2 .chip { border-radius: 14px; }
+.drawer .stats { gap: 6px; }
+.drawer .stats > div { padding: 12px 4px; }
+
+.support-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 14px;
+  padding: 16px 14px 16px 16px;
+  border-radius: 22px;
+  background: linear-gradient(135deg, #fff0e2 0%, #ffe3d3 100%);
+  box-shadow: inset 0 0 0 1px rgb(255 190 160 / 45%);
+  text-decoration: none;
+}
+.support-card:active { transform: scale(0.99); }
+.support-cup { font-size: 1.9rem; width: 46px; height: 46px; border-radius: 16px; background: white; display: grid; place-items: center; flex: none; box-shadow: 0 4px 12px rgb(200 120 80 / 15%); }
+.support-text { min-width: 0; }
+.support-text b { display: block; font-size: 0.97rem; }
+.support-text small { display: block; color: #a0806c; font-size: 0.79rem; line-height: 1.35; }
+.support-arrow { margin-left: auto; color: #c79a80; font-size: 1.4rem; }
+
+.menu-list { margin-top: 12px; background: #f7f1e9; border-radius: 18px; padding: 4px; display: grid; }
+.menu-item { display: flex; align-items: center; gap: 12px; padding: 12px 12px; border-radius: 14px; font-weight: 700; font-size: 0.93rem; text-align: left; color: var(--ink); }
+.menu-item:active { background: white; }
+.menu-item + .menu-item { border-top: 1px solid rgb(255 255 255 / 70%); }
+.menu-icon { width: 30px; text-align: center; font-size: 1.2rem; }
+.menu-go { margin-left: auto; color: var(--muted); font-size: 1.2rem; }
+
+.support-sheet { background: #fff8f0; }
+.support-sheet .modal-title { font-size: 1.1rem; }

@@ -51,6 +51,17 @@ def test_page_with_toss_prefills_amount(monkeypatch):
     assert "준비하고 있어요" not in html
 
 
+def test_menu_opens_support_sheet(monkeypatch):
+    monkeypatch.setattr(
+        support, "get_settings", lambda: Settings(support_kakaopay="https://qr.kakaopay.com/Ej8")
+    )
+    html = client.get("/").text
+    # ☰ 메뉴가 톱니바퀴를 대신하고, 커피 카드는 앱 안 시트를 열어요 (주소는 /support 그대로)
+    assert 'id="btn-menu"' in html and 'id="btn-settings"' not in html
+    assert 'href="/support" data-open="support-modal"' in html
+    assert 'id="support-modal"' in html and 'href="https://qr.kakaopay.com/Ej8"' in html
+
+
 def test_settings_links_to_support():
     assert 'href="/support"' in client.get("/").text
     assert "/support" in client.get("/sitemap.xml").text

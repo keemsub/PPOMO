@@ -45,6 +45,7 @@ from app.places import (
 )
 from app.shop import router as shop_router
 from app.support import router as support_router
+from app.support import support_context
 from app.trains import catalog as train_catalog
 from app.weather import OpenMeteoWeather
 from app.wiki import WikiGuide
@@ -137,6 +138,7 @@ def index(request: Request):
             "ga_id": settings.ga_id(),
             "google_verify": settings.google_site_verification,
             "naver_verify": settings.naver_site_verification,
+            **support_context(in_sheet=True),
         },
     )
 

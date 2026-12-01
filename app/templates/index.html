@@ -42,6 +42,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
   <link rel="stylesheet" href="/static/vendor/maplibre/maplibre-gl.css">
   <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="/static/support.css">
 </head>
 <body class="view-focus">
   <div id="map"></div>
@@ -54,10 +55,12 @@
   <canvas id="weather-fx" aria-hidden="true"></canvas>
 
   <header class="topbar">
+    <button id="btn-menu" class="icon-btn menu-btn" aria-label="메뉴 열기" aria-controls="menu-drawer" aria-expanded="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
+    </button>
     <div class="top-actions">
       <button id="weather-chip" class="weather-chip" hidden></button>
       <button id="btn-coins" class="coin-pill" aria-label="발자국 코인, 꾸미기">🐾 <span id="coin-count">0</span></button>
-      <button id="btn-settings" class="icon-btn" aria-label="설정">⚙️</button>
     </div>
   </header>
 
@@ -179,39 +182,62 @@
     </div>
   </div>
 
-  <!-- 설정 -->
-  <div id="settings-modal" class="modal" hidden>
-    <div class="modal-card">
+  <!-- 왼쪽 메뉴 (☰): 계정·후원·꾸미기·소리·지도 설정 -->
+  <div id="menu-drawer" class="modal drawer" hidden>
+    <nav class="drawer-panel" aria-label="메뉴">
+      <div class="drawer-head">
+        <img class="drawer-logo" src="/static/icons/icon.svg" alt="" width="36" height="36">
+        <div class="drawer-brand"><b>Pomotrip</b><small>새록이와 집중 여행</small></div>
+        <button class="close" data-close="menu-drawer" aria-label="메뉴 닫기">✕</button>
+      </div>
+
+      <div class="drawer-scroll">
+        <div id="account" class="account" hidden></div>
+
+        <a class="support-card" href="/support" data-open="support-modal">
+          <span class="support-cup" aria-hidden="true">☕</span>
+          <span class="support-text"><b>개발자에게 커피 한 잔</b><small>마음에 들었다면 응원해 주세요</small></span>
+          <span class="support-arrow" aria-hidden="true">›</span>
+        </a>
+
+        <div class="menu-list">
+          <button class="menu-item" type="button" data-menu="closet">
+            <span class="menu-icon" aria-hidden="true">👕</span><span>꾸미기 · 같이 걷는 친구</span><span class="menu-go" aria-hidden="true">›</span>
+          </button>
+          <button class="menu-item" type="button" data-menu="sound">
+            <span class="menu-icon" aria-hidden="true">🎧</span><span>집중할 때 들을 소리</span><span class="menu-go" aria-hidden="true">›</span>
+          </button>
+        </div>
+
+        <p class="section-title">지도 모양</p>
+        <div id="style-options" class="segmented wide grid2"></div>
+
+        <p class="section-title">지도 위 이름</p>
+        <div id="label-options" class="segmented wide"></div>
+
+        <p class="section-title">오늘의 기록</p>
+        <div class="stats">
+          <div><p id="stat-minutes" class="stat-num">0분</p><p class="muted small">집중</p></div>
+          <div><p id="stat-meters" class="stat-num">0m</p><p class="muted small">걸음</p></div>
+          <div><p id="stat-sessions" class="stat-num">0번</p><p class="muted small">완료</p></div>
+        </div>
+
+        <p class="legal-links muted small">
+          <a href="/privacy">개인정보처리방침</a> · <a href="/terms">이용약관</a>
+        </p>
+      </div>
+    </nav>
+  </div>
+
+  <!-- ☕ 후원하기: 메뉴에서 누르면 아래에서 올라와요 -->
+  <div id="support-modal" class="modal" hidden>
+    <div class="modal-card support-sheet">
       <div class="handle"></div>
       <div class="modal-head">
-        <p class="modal-title">설정</p>
-        <button class="close" data-close="settings-modal" aria-label="닫기">✕</button>
+        <p class="modal-title">개발자에게 커피 한 잔</p>
+        <button class="close" data-close="support-modal" aria-label="닫기">✕</button>
       </div>
-
-      <div id="account" class="account" hidden></div>
-
-      <p class="section-title">지도 모양</p>
-      <div id="style-options" class="segmented wide"></div>
-
-      <p class="section-title">지도 위 이름</p>
-      <div id="label-options" class="segmented wide"></div>
-
-      <p class="section-title">오늘의 기록</p>
-      <div class="stats">
-        <div><p id="stat-minutes" class="stat-num">0분</p><p class="muted small">집중</p></div>
-        <div><p id="stat-meters" class="stat-num">0m</p><p class="muted small">걸음</p></div>
-        <div><p id="stat-sessions" class="stat-num">0번</p><p class="muted small">완료</p></div>
-      </div>
-
-      <a class="support-link" href="/support">
-        <span class="support-cup">☕</span>
-        <span><b>개발자에게 커피 한 잔</b><small>뽀모트립이 마음에 들었다면 후원해 주세요</small></span>
-        <span class="support-arrow">›</span>
-      </a>
-
-      <p class="legal-links muted small">
-        <a href="/privacy">개인정보처리방침</a> · <a href="/terms">이용약관</a>
-      </p>
+      {% include "_support_body.html" %}
     </div>
   </div>
 
@@ -453,6 +479,7 @@
   <script src="/static/sound.js"></script>
   <script src="/static/ads.js"></script>
   <script src="/static/app.js"></script>
+  <script src="/static/support.js"></script>
   {% if goatcounter %}
   <!-- 방문 통계 (GoatCounter: 쿠키·개인정보 없이 방문 수만 세요) -->
   <script data-goatcounter="https://{{ goatcounter }}.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
