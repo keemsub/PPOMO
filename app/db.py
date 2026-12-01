@@ -30,9 +30,28 @@ class User(Base):
     __table_args__ = (UniqueConstraint("provider", "provider_user_id"),)
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    provider: Mapped[str] = mapped_column(String(20))  # kakao / google
+    provider: Mapped[str] = mapped_column(String(20))  # local / google (예전: kakao)
     provider_user_id: Mapped[str] = mapped_column(String(100))
     nickname: Mapped[str] = mapped_column(String(100), default="")
+    created_at: Mapped[datetime] = mapped_column(default=_now)
+
+
+class LocalAccount(Base):
+    """아이디·비밀번호로 가입한 회원의 가입 정보 (User 하나에 하나).
+
+    새 표라서 이미 있는 데이터베이스에도 서버가 켜질 때 자동으로 만들어져요.
+    비밀번호는 그대로 저장하지 않고 scrypt로 바꾼 값만 저장해요.
+    """
+
+    __tablename__ = "local_accounts"
+
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), primary_key=True)
+    username: Mapped[str] = mapped_column(String(40), unique=True, index=True)
+    password_hash: Mapped[str] = mapped_column(String(300))
+    name: Mapped[str] = mapped_column(String(40))
+    gender: Mapped[str] = mapped_column(String(20))
+    age_group: Mapped[str] = mapped_column(String(20))
+    job: Mapped[str] = mapped_column(String(40))
     created_at: Mapped[datetime] = mapped_column(default=_now)
 
 
@@ -122,6 +141,10 @@ def delete_user(db: Session, user_id: int) -> None:
     state = db.get(UserState, user_id)
     if state is not None:
         db.delete(state)
+    account = db.get(LocalAccount, user_id)
+    if account is not None:
+        db.delete(account)
+    db.flush()
     user = db.get(User, user_id)
     if user is not None:
         db.delete(user)

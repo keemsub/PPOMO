@@ -34,7 +34,6 @@
 | `SECRET_KEY` | **Generate** 버튼으로 새 무작위 값 (다른 키를 재사용하지 마세요) |
 | `COOKIE_SECURE` | `true` |
 | `DATABASE_URL` | 예전 값 그대로 (Neon) |
-| `KAKAO_CLIENT_ID` | 예전 값 그대로 |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | 예전 값 그대로 |
 | `GOOGLE_SITE_VERIFICATION`, `NAVER_SITE_VERIFICATION` | 새 주소로 다시 등록하고 받은 값 (아래 5번) |
 
@@ -44,9 +43,6 @@
 
 ## 4. 로그인 주소 바꾸기
 
-- **카카오** (developers.kakao.com → 내 애플리케이션)
-  - 앱 설정 → 플랫폼 → Web 사이트 도메인: `내주소`
-  - 카카오 로그인 → Redirect URI: `내주소/auth/kakao/callback`
 - **구글** (console.cloud.google.com → API 및 서비스 → 사용자 인증 정보 → OAuth 클라이언트)
   - 승인된 JavaScript 원본: `내주소`
   - 승인된 리디렉션 URI: `내주소/auth/google/callback`
