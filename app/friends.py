@@ -20,7 +20,8 @@ GIFT_COINS = 20  # 선물 배경을 다 모은 뒤 광고를 보면 대신 받�
 GROWTH_MINUTES = (0, 50, 200, 500, 1200)
 
 # True면 코인 없이 모든 친구·코인 배경을 바로 쓸 수 있어요 (시즌 한정·선물은 따로).
-ALL_ITEMS_FREE = False
+# 지금은 모두 무료로 열어 뒀어요 (2026-12-01). 다시 코인으로 데려오게 하려면 False로 바꿔요.
+ALL_ITEMS_FREE = True
 
 
 @dataclass(frozen=True)

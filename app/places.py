@@ -131,6 +131,81 @@ class OverpassProvider:
             pool.shutdown(wait=False, cancel_futures=True)
 
 
+WIKI_GEOSEARCH = "https://ko.wikipedia.org/w/api.php"
+# 위키백과 근처 문서 중 동네·도로·노선 이름 같은 '가 볼 곳이 아닌' 것은 빼요
+_NOT_A_SPOT = (
+    "동",
+    "구",
+    "시",
+    "군",
+    "읍",
+    "면",
+    "리",
+    "로",
+    "길",
+    "선",
+    "대로",
+    "고속도로",
+    "나들목",
+    "분기점",
+)
+
+
+class WikiNearbyProvider:
+    """위키백과 '근처 문서'(geosearch)로 이름 있는 볼거리를 찾아요. 키 없이 무료, 반경 최대 10km.
+    Overpass 서버가 바쁘거나 실패할 때 '이름 모를 장소' 대신 쓰는 예비 목록이에요."""
+
+    def __init__(self, client: httpx.Client | None = None) -> None:
+        self.client = client or httpx.Client(
+            timeout=5, headers={"User-Agent": "pomotrip/1.0 (pomodoro walking app)"}
+        )
+
+    def find_places(self, ring: list[list[float]]) -> list[Place]:
+        return []
+
+    def find_around(self, lat: float, lon: float, radius_m: int) -> list[Place]:
+        response = self.client.get(
+            WIKI_GEOSEARCH,
+            params={
+                "action": "query",
+                "list": "geosearch",
+                "gscoord": f"{lat:.5f}|{lon:.5f}",
+                "gsradius": max(10, min(radius_m, 10_000)),
+                "gslimit": 200,
+                "format": "json",
+            },
+        )
+        response.raise_for_status()
+        found = response.json().get("query", {}).get("geosearch", [])
+        places = []
+        for page in found:
+            title = str(page.get("title", "")).split(" (")[0].strip()
+            if len(title) < 2 or title.endswith(_NOT_A_SPOT):
+                continue
+            places.append(Place(title, "명소", page["lat"], page["lon"]))
+        return places
+
+
+class FallbackPlaces:
+    """먼저 OpenStreetMap(Overpass)에서 찾고, 실패하거나 하나도 없으면 위키백과에서 찾아요."""
+
+    def __init__(self, first: "PlaceProvider", backup: "PlaceProvider") -> None:
+        self.first = first
+        self.backup = backup
+
+    def find_places(self, ring: list[list[float]]) -> list[Place]:
+        return self.first.find_places(ring)
+
+    def find_around(self, lat: float, lon: float, radius_m: int) -> list[Place]:
+        try:
+            found = self.first.find_around(lat, lon, radius_m)
+        except httpx.HTTPError:
+            found = []
+        if found:
+            return found
+        return self.backup.find_around(lat, lon, radius_m)
+
+
 def pick_destination(
     places: list[Place],
     origin_lat: float,
