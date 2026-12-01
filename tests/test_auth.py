@@ -175,3 +175,19 @@ def test_me_reports_whether_storage_is_persistent(client, monkeypatch):
     monkeypatch.setattr(db_module, "is_persistent", lambda: False)
     monkeypatch.setattr("app.auth.is_persistent", lambda: False)
     assert client.get("/api/me").json()["persistent"] is False
+
+
+def test_login_failure_shows_reason(client):
+    from authlib.integrations.starlette_client import OAuthError
+
+    async def boom(request):
+        raise OAuthError(error="mismatching_state")
+
+    original = FakeKakao.authorize_access_token
+    FakeKakao.authorize_access_token = lambda self, request: boom(request)
+    try:
+        res = client.get("/auth/kakao/callback", follow_redirects=False)
+    finally:
+        FakeKakao.authorize_access_token = original
+    assert res.status_code == 303
+    assert res.headers["location"] == "/?login=fail&why=mismatching_state"
