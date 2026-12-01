@@ -151,7 +151,7 @@ def me(
         }
     state, rev = load_state(db, user.id)
     return {
-        "user": {"nickname": user.nickname, "provider": user.provider},
+        "user": {"id": user.id, "nickname": user.nickname, "provider": user.provider},
         "providers": providers,
         "state": state,
         "rev": rev,

@@ -75,7 +75,8 @@ def test_unknown_provider_is_404(client):
 def test_google_callback_logs_in_and_state_round_trips(client):
     login(client)
     me = client.get("/api/me").json()
-    assert me["user"] == {"nickname": "걷는사람", "provider": "google"}
+    assert me["user"]["nickname"] == "걷는사람" and me["user"]["provider"] == "google"
+    assert isinstance(me["user"]["id"], int)
     assert me["state"] is None
 
     state = {"character": "cat", "journey": {"name": "제주도", "walked_m": 1875}}

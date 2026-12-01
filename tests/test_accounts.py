@@ -35,7 +35,7 @@ def test_signup_logs_in_and_saves_profile(client):  # noqa: F811
     res = client.post("/auth/signup", json=FORM)
     assert res.status_code == 200
     me = client.get("/api/me").json()
-    assert me["user"] == {"nickname": "뽀모", "provider": "local"}
+    assert me["user"]["nickname"] == "뽀모" and me["user"]["provider"] == "local"
 
     db = client.Session()
     account = db.query(LocalAccount).one()
