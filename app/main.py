@@ -61,6 +61,26 @@ app.add_middleware(
     same_site="lax",
     max_age=60 * 60 * 24 * 60,
 )
+
+
+@app.middleware("http")
+async def no_shared_cache(request: Request, call_next):
+    """회원마다 다른 응답(로그인 정보, 기록, 주문)은 어디에도 저장(캐시)되지 않게 해요.
+
+    중간에 있는 캐시 서버(CDN·프록시)가 한 사람의 /api/me 응답을 저장했다가
+    다른 사람에게 보여 주면, 남의 계정으로 로그인된 것처럼 보일 수 있어요.
+    """
+    response = await call_next(request)
+    path = request.url.path
+    if path.startswith(("/api/", "/auth/")):
+        response.headers["Cache-Control"] = "no-store, private"
+        response.headers["Vary"] = "Cookie"
+    elif path == "/":
+        response.headers.setdefault("Cache-Control", "private, no-cache")
+        response.headers["Vary"] = "Cookie"
+    return response
+
+
 app.include_router(accounts_router)
 app.include_router(auth_router)
 app.include_router(shop_router)

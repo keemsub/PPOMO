@@ -112,3 +112,20 @@ def test_signup_options_and_providers(client):  # noqa: F811
     options = client.get("/api/signup-options").json()
     assert "직장인" in options["jobs"] and "20대" in options["age_groups"]
     assert client.get("/api/me").json()["providers"][0] == "local"
+
+
+def test_login_is_per_browser_and_never_cached(client):  # noqa: F811
+    from fastapi.testclient import TestClient
+
+    from app.main import app
+
+    client.post("/auth/signup", json=FORM)
+    mine = client.get("/api/me")
+    assert mine.json()["user"]["nickname"] == "뽀모"
+    assert "no-store" in mine.headers["cache-control"]
+    assert "private" in mine.headers["cache-control"]
+    assert mine.headers["vary"] == "Cookie"
+
+    # 다른 사람(쿠키 없는 다른 브라우저)은 로그인되지 않은 상태로 보여요
+    with TestClient(app) as other:
+        assert other.get("/api/me").json()["user"] is None
