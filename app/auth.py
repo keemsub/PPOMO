@@ -7,6 +7,7 @@
 import json
 import logging
 import re
+from datetime import UTC, datetime
 from functools import lru_cache
 from typing import Annotated, Any
 
@@ -20,6 +21,23 @@ from app.db import User, delete_user, get_db, is_persistent, load_state, save_st
 
 router = APIRouter()
 log = logging.getLogger("pomotrip.auth")
+
+# 가장 최근 로그인 시도 결과 (서버 전체에서 하나). /api/me 로 볼 수 있어서
+# 로그인이 안 될 때 '서버에서 실패했는지' 아니면 '성공했는데 쿠키가 안 남았는지' 가를 수 있어요.
+# 개인정보는 넣지 않아요 (로그인 방식, 결과, 이유 코드, 시각만).
+last_login: dict[str, str] = {}
+
+
+def _remember(provider: str, result: str, why: str = "") -> None:
+    last_login.clear()
+    last_login.update(
+        provider=provider,
+        result=result,
+        why=why,
+        at=datetime.now(UTC).strftime("%Y-%m-%d %H:%M:%S UTC"),
+    )
+
+
 MAX_STATE_BYTES = 1_000_000  # 회원 한 명의 저장 상태는 1MB까지
 
 
@@ -82,8 +100,10 @@ async def callback(
         reason = _fail_reason(exc)
         # Render 대시보드 → Logs 에서 'login failed' 로 찾으면 자세한 이유가 보여요
         log.warning("login failed provider=%s reason=%s detail=%r", provider, reason, exc)
+        _remember(provider, "fail", reason)
         return RedirectResponse(f"/?login=fail&why={reason}", status_code=303)
     request.session["uid"] = user.id
+    _remember(provider, "ok")
     return RedirectResponse("/?login=1", status_code=303)
 
 
@@ -146,6 +166,7 @@ def me(
             "state": None,
             "rev": 0,
             "persistent": persistent,
+            "last_login": last_login or None,
         }
     state, rev = load_state(db, user.id)
     return {
