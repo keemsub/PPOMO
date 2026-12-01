@@ -1,0 +1,63 @@
+{# ☕ 후원하기 내용: /support 페이지와 앱 안의 후원 시트가 함께 써요. #}
+<div class="support-body">
+  <section class="sp-hero">
+    <span class="sp-cup" aria-hidden="true">☕</span>
+    {% if not in_sheet %}<h1>뽀모트립에 커피 한 잔</h1>{% endif %}
+    <p class="sp-lead">
+      {% if message %}{{ message }}{% else %}
+      뽀모트립은 혼자 만드는 작은 서비스예요.<br>
+      보내 주신 마음은 서버비와 새 여행지를 만드는 데 쓸게요.
+      {% endif %}
+    </p>
+  </section>
+
+  {% set picked = tiers | selectattr("key", "equalto", default_tier) | first %}
+  <p class="sp-title">얼마나 응원할까요?</p>
+  <div class="sp-tiers" role="radiogroup" aria-label="후원 금액">
+    {% for t in tiers %}
+    <label class="sp-tier">
+      <input type="radio" name="sp-tier" value="{{ t.price }}" data-name="{{ t.name }}" {% if t.key == default_tier %}checked{% endif %}>
+      <span class="sp-tier-emoji" aria-hidden="true">{{ t.emoji }}</span>
+      <span class="sp-tier-text"><b>{{ t.name }}</b><small>{{ t.note }}</small></span>
+      <span class="sp-tier-price">{{ "{:,}".format(t.price) }}원</span>
+      <span class="sp-tier-check" aria-hidden="true">✓</span>
+    </label>
+    {% endfor %}
+  </div>
+
+  <p class="sp-total"><span id="sp-tier-name">{{ picked.name }}</span> · <b id="sp-tier-price">{{ "{:,}".format(picked.price) }}원</b></p>
+
+  {% if methods %}
+  <div class="sp-methods">
+    {% for m in methods %}
+    <a class="sp-method sp-method-{{ m.key }}" href="{{ m.url }}{% if m.amount_in_url %}/{{ picked.price }}{% endif %}"
+       data-base="{{ m.url }}" data-amount="{{ 'true' if m.amount_in_url else 'false' }}" data-method="{{ m.key }}"
+       target="_blank" rel="noopener">
+      <span class="sp-logo" aria-hidden="true">{% if m.key == 'toss' %}toss{% elif m.key == 'kakaopay' %}pay{% else %}♥{% endif %}</span>
+      <span>{{ m.label }}<small>{{ m.hint }}</small></span>
+      <span class="sp-go" aria-hidden="true">›</span>
+    </a>
+    {% endfor %}
+  </div>
+  <p id="sp-copied" class="sp-copied" role="status" hidden></p>
+  {% else %}
+  <p class="sp-soon">후원 창구를 준비하고 있어요 🌱<br>마음만으로도 정말 고마워요!</p>
+  {% endif %}
+
+  <div class="sp-notes">
+    <b>알아 두세요</b>
+    <ul>
+      <li>후원은 한 번만 보내는 선물이에요. 정기 결제가 아니에요.</li>
+      <li>후원해도, 안 해도 뽀모트립의 모든 기능은 똑같이 무료예요.</li>
+      <li>돈은 뽀모트립 서버를 거치지 않고, 고른 송금 앱 안에서 바로 보내져요.</li>
+      <li>잘못 보냈다면 {% if contact_email %}<a href="mailto:{{ contact_email }}">{{ contact_email }}</a>{% else %}<a href="https://github.com/keemsub/ppomo/issues">GitHub 이슈</a>{% endif %}로 알려 주세요. 확인 후 돌려드려요.</li>
+    </ul>
+  </div>
+
+  <div class="sp-other">
+    <p>돈 말고도 응원하는 방법이 있어요.<br>친구에게 뽀모트립을 알려 주세요!</p>
+    <button id="sp-share" class="sp-share" type="button">🔗 뽀모트립 공유하기</button>
+  </div>
+
+  <p class="sp-thanks">고마워요. 오늘도 즐거운 집중 여행 되세요 🧳</p>
+</div>

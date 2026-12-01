@@ -1990,7 +1990,19 @@ function openModal(id) {
   if (id === "dest-modal") setTimeout(() => $("search-input").focus(), 50);
 }
 function closeModal(id) {
-  $(id).hidden = true;
+  const el = $(id);
+  if (el.hidden) return;
+  if (id === "menu-drawer") {
+    // 왼쪽 메뉴는 스르륵 들어가며 닫혀요
+    $("btn-menu").setAttribute("aria-expanded", "false");
+    el.classList.add("closing");
+    setTimeout(() => {
+      el.classList.remove("closing");
+      el.hidden = true;
+    }, 200);
+    return;
+  }
+  el.hidden = true;
 }
 for (const btn of document.querySelectorAll("[data-close]")) {
   btn.addEventListener("click", () => closeModal(btn.dataset.close));
@@ -2062,9 +2074,30 @@ $("btn-pause").addEventListener("click", () => ($("btn-pause").textContent === "
 $("btn-stop").addEventListener("click", stop);
 $("map-pause").addEventListener("click", () => (session && $("btn-pause").textContent === "일시정지" ? pause() : session && resume()));
 $("dest-chip").addEventListener("click", openDestPicker);
-$("btn-settings").addEventListener("click", () => {
+// ☰ 왼쪽 메뉴: 계정·후원·꾸미기·소리·지도 설정이 모여 있어요
+$("btn-menu").addEventListener("click", () => {
   renderSettings();
-  openModal("settings-modal");
+  openModal("menu-drawer");
+  $("btn-menu").setAttribute("aria-expanded", "true");
+});
+// 메뉴 안의 항목은 메뉴를 닫고 해당 화면을 아래에서 올려요
+for (const link of document.querySelectorAll("[data-open]")) {
+  link.addEventListener("click", (e) => {
+    e.preventDefault();
+    closeModal("menu-drawer");
+    openModal(link.dataset.open);
+  });
+}
+for (const item of document.querySelectorAll("[data-menu]")) {
+  item.addEventListener("click", () => {
+    closeModal("menu-drawer");
+    if (item.dataset.menu === "closet") openCloset();
+    else $("sound-btn").click();
+  });
+}
+addEventListener("keydown", (e) => {
+  if (e.key !== "Escape") return;
+  for (const id of ["support-modal", "menu-drawer"]) if (!$(id).hidden) return closeModal(id);
 });
 function openCloset() {
   renderSettings();
@@ -2242,7 +2275,7 @@ function setAuthMode(mode) {
 
 function openAuth(mode) {
   closeModal("buy-modal");
-  closeModal("settings-modal");
+  closeModal("menu-drawer");
   setAuthMode(mode);
   openModal("auth-modal");
   setTimeout(() => $("auth-username").focus(), 50);

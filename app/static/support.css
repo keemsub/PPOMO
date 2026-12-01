@@ -1,0 +1,48 @@
+/* ☕ 후원하기 내용 (/support 페이지와 앱 안 후원 시트가 같이 써요) */
+.support-body {
+  --sp-ink: #3a3631; --sp-muted: #9a9389; --sp-line: #efe6da;
+  --sp-mint: #7fcfa8; --sp-mint-deep: #4bae82; --sp-mint-soft: #e2f5ea;
+  --sp-shadow: 0 8px 22px rgb(120 95 60 / 10%);
+  color: var(--sp-ink);
+}
+.support-body p { margin: 0; }
+.support-body a { color: inherit; }
+.sp-hero { text-align: center; margin: 6px 0 18px; }
+.sp-cup { font-size: 3rem; line-height: 1; display: inline-block; animation: sp-steam 3.6s ease-in-out infinite; }
+@keyframes sp-steam { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-4px) rotate(2deg); } }
+.sp-hero h1 { font-size: 1.5rem; margin: 12px 0 8px; letter-spacing: -0.5px; }
+.sp-lead { color: var(--sp-muted); font-size: 0.93rem; line-height: 1.6; margin-top: 8px !important; }
+.sp-title { font-weight: 800; font-size: 0.9rem; margin: 18px 0 10px !important; }
+.sp-tiers { display: grid; gap: 10px; }
+.sp-tier { position: relative; display: flex; align-items: center; gap: 12px; padding: 13px 14px; background: white; border: 2px solid transparent; border-radius: 20px; box-shadow: var(--sp-shadow); cursor: pointer; transition: border-color .15s, transform .15s; }
+.sp-tier:active { transform: scale(0.99); }
+.sp-tier input { position: absolute; opacity: 0; pointer-events: none; }
+.sp-tier:has(input:checked) { border-color: var(--sp-mint); background: #fbfffc; }
+.sp-tier:has(input:focus-visible) { outline: 3px solid var(--sp-mint-soft); }
+.sp-tier-emoji { font-size: 1.8rem; width: 2.3rem; text-align: center; flex: none; }
+.sp-tier-text { min-width: 0; }
+.sp-tier-text b { display: block; font-size: 0.97rem; }
+.sp-tier-text small { display: block; color: var(--sp-muted); font-size: 0.8rem; line-height: 1.35; }
+.sp-tier-price { margin-left: auto; font-weight: 800; white-space: nowrap; }
+.sp-tier-check { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--sp-line); flex: none; display: grid; place-items: center; font-size: 0.75rem; color: white; }
+.sp-tier:has(input:checked) .sp-tier-check { background: var(--sp-mint-deep); border-color: var(--sp-mint-deep); }
+.sp-total { text-align: center; margin: 16px 0 12px !important; color: var(--sp-muted); font-size: 0.9rem; }
+.sp-total b { color: var(--sp-ink); font-size: 1.15rem; }
+.sp-methods { display: grid; gap: 10px; }
+.sp-method { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 18px; text-decoration: none; font-weight: 800; box-shadow: var(--sp-shadow); }
+.sp-method small { display: block; font-weight: 500; font-size: 0.8rem; opacity: 0.8; }
+.sp-go { margin-left: auto; font-size: 1.3rem; }
+.sp-method-toss { background: #3182f6; color: white !important; }
+.sp-method-kakaopay { background: #ffeb00; color: #191600 !important; }
+.sp-method-kofi { background: white; }
+.sp-logo { width: 34px; height: 34px; border-radius: 12px; display: grid; place-items: center; font-size: 0.8rem; font-weight: 900; flex: none; background: rgb(255 255 255 / 25%); }
+.sp-method-kakaopay .sp-logo { background: #191600; color: #ffeb00; }
+.sp-method-kofi .sp-logo { background: #ff5e5b; color: white; }
+.sp-copied { margin-top: 12px !important; text-align: center; color: var(--sp-mint-deep); font-weight: 700; font-size: 0.88rem; }
+.sp-soon { background: white; border-radius: 18px; padding: 16px; text-align: center; color: var(--sp-muted); font-size: 0.9rem; box-shadow: var(--sp-shadow); }
+.sp-notes { margin-top: 22px; background: #f7f1e9; border-radius: 18px; padding: 15px 17px; font-size: 0.85rem; color: #6f675e; line-height: 1.55; }
+.sp-notes ul { margin: 6px 0 0; padding-left: 18px; }
+.sp-notes li { margin: 4px 0; }
+.sp-other { margin-top: 20px; text-align: center; font-size: 0.88rem; color: var(--sp-muted); line-height: 1.55; }
+.sp-share { margin-top: 8px; padding: 10px 18px; border-radius: 999px; background: var(--sp-mint-soft); color: var(--sp-mint-deep); font: inherit; font-weight: 700; border: none; cursor: pointer; }
+.sp-thanks { text-align: center; margin-top: 22px !important; font-size: 0.85rem; color: var(--sp-muted); }

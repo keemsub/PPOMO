@@ -103,17 +103,19 @@ def _templates(request: Request):
     return templates
 
 
+def support_context(in_sheet: bool = False) -> dict:
+    """후원 내용에 필요한 값들. /support 페이지와 앱 안 후원 시트가 같이 써요."""
+    settings = get_settings()
+    return {
+        "tiers": TIERS,
+        "default_tier": DEFAULT_TIER,
+        "methods": methods(settings),
+        "message": settings.support_message.strip(),
+        "contact_email": settings.contact_email,
+        "in_sheet": in_sheet,
+    }
+
+
 @router.get("/support", response_class=HTMLResponse)
 def support_page(request: Request):
-    settings = get_settings()
-    return _templates(request).TemplateResponse(
-        request,
-        "support.html",
-        {
-            "tiers": TIERS,
-            "default_tier": DEFAULT_TIER,
-            "methods": methods(settings),
-            "message": settings.support_message.strip(),
-            "contact_email": settings.contact_email,
-        },
-    )
+    return _templates(request).TemplateResponse(request, "support.html", support_context())
