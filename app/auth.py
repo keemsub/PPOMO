@@ -5,6 +5,8 @@
 """
 
 import json
+import logging
+import re
 from functools import lru_cache
 from typing import Annotated, Any
 
@@ -17,6 +19,7 @@ from app.config import get_settings
 from app.db import User, delete_user, get_db, is_persistent, load_state, save_state, upsert_user
 
 router = APIRouter()
+log = logging.getLogger("pomotrip.auth")
 MAX_STATE_BYTES = 1_000_000  # 회원 한 명의 저장 상태는 1MB까지
 
 
@@ -74,11 +77,30 @@ async def callback(
     try:
         token = await client.authorize_access_token(request)
         provider_user_id, nickname = await _fetch_profile(provider, client, token)
-    except (OAuthError, KeyError, ValueError):
-        return RedirectResponse("/?login=fail", status_code=303)
-    user = upsert_user(db, provider, provider_user_id, nickname)
+        user = upsert_user(db, provider, provider_user_id, nickname)
+    except Exception as exc:  # noqa: BLE001 - 어떤 이유든 사용자에게는 '실패'와 이유 코드를 보여 줘요
+        reason = _fail_reason(exc)
+        # Render 대시보드 → Logs 에서 'login failed' 로 찾으면 자세한 이유가 보여요
+        log.warning("login failed provider=%s reason=%s detail=%r", provider, reason, exc)
+        return RedirectResponse(f"/?login=fail&why={reason}", status_code=303)
     request.session["uid"] = user.id
     return RedirectResponse("/?login=1", status_code=303)
+
+
+def _fail_reason(exc: Exception) -> str:
+    """로그인 실패 이유를 짧은 영어 코드로 (주소창에 붙여 보여 줘요).
+
+    예: mismatching_state (로그인 시작한 곳과 돌아온 곳의 쿠키가 다름),
+    invalid_client (Client Secret 문제), invalid_grant (Redirect URI·인가 코드 문제),
+    access_denied (사용자가 동의 화면에서 취소), db (데이터베이스 저장 실패)
+    """
+    if isinstance(exc, OAuthError):
+        code = exc.error or "oauth"
+    elif exc.__class__.__module__.startswith("sqlalchemy"):
+        code = "db"
+    else:
+        code = exc.__class__.__name__
+    return re.sub(r"[^A-Za-z0-9_.-]", "", code)[:40] or "unknown"
 
 
 async def _fetch_profile(provider: str, client: Any, token: dict[str, Any]) -> tuple[str, str]:

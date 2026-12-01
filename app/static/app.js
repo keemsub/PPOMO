@@ -2312,6 +2312,7 @@ async function initAccount() {
   const params = new URLSearchParams(location.search);
   if (params.has("login")) {
     params.delete("login");
+    params.delete("why");
     const rest = params.toString();
     history.replaceState(null, "", location.pathname + (rest ? `?${rest}` : ""));
   }
@@ -2504,8 +2505,11 @@ api("/api/config")
   .catch(() => {});
 
 const loginResult = new URLSearchParams(location.search).get("login");
+const loginWhy = new URLSearchParams(location.search).get("why");
 initAccount().then(() => {
-  if (loginResult === "fail") $("status").textContent = "로그인에 실패했어요. 다시 시도해 주세요.";
+  if (loginResult === "fail") {
+    $("status").textContent = `로그인에 실패했어요. 다시 시도해 주세요.${loginWhy ? ` (이유: ${loginWhy})` : ""}`;
+  }
   loadShop();
 });
 
