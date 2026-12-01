@@ -44,6 +44,7 @@ from app.places import (
     pick_destination,
 )
 from app.shop import router as shop_router
+from app.support import router as support_router
 from app.trains import catalog as train_catalog
 from app.weather import OpenMeteoWeather
 from app.wiki import WikiGuide
@@ -84,6 +85,7 @@ async def no_shared_cache(request: Request, call_next):
 app.include_router(accounts_router)
 app.include_router(auth_router)
 app.include_router(shop_router)
+app.include_router(support_router)
 
 
 app.mount("/static", StaticFiles(directory=BASE_DIR / "static"), name="static")
@@ -148,7 +150,9 @@ def robots(request: Request):
 @app.get("/sitemap.xml")
 def sitemap(request: Request):
     base = site_url(request)
-    urls = "".join(f"<url><loc>{base}{path}</loc></url>" for path in ("/", "/privacy", "/terms"))
+    urls = "".join(
+        f"<url><loc>{base}{path}</loc></url>" for path in ("/", "/support", "/privacy", "/terms")
+    )
     xml = (
         '<?xml version="1.0" encoding="UTF-8"?>'
         f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>'

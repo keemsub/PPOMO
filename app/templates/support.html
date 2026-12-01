@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fff6ec">
+  <title>후원하기 · Pomotrip</title>
+  <meta name="description" content="뽀모트립을 광고 없이, 무료로 계속 만들 수 있게 커피 한 잔으로 응원해 주세요.">
+  <link rel="icon" type="image/svg+xml" href="/static/icons/icon.svg">
+  <link rel="icon" type="image/png" href="/static/icons/icon-192.png">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <style>
+    :root {
+      --cream: #fff6ec; --ink: #3a3631; --muted: #9a9389; --line: #efe6da;
+      --mint: #7fcfa8; --mint-deep: #4bae82; --mint-soft: #e2f5ea; --peach: #ffd9c7;
+      --shadow: 0 12px 32px rgb(120 95 60 / 12%);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; background: var(--cream); color: var(--ink); letter-spacing: -0.2px;
+      font: 16px/1.6 "Pretendard Variable", Pretendard, system-ui, -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    main { max-width: 520px; margin: 0 auto; padding: calc(20px + env(safe-area-inset-top, 0px)) 18px 56px; }
+    p { margin: 0; }
+    a { color: inherit; }
+    .back { display: inline-block; text-decoration: none; font-weight: 700; color: var(--mint-deep); }
+    .hero { text-align: center; margin: 26px 0 22px; }
+    .hero .cup { font-size: 3.2rem; line-height: 1; display: inline-block; animation: steam 3.6s ease-in-out infinite; }
+    @keyframes steam { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-4px) rotate(2deg); } }
+    h1 { font-size: 1.5rem; margin: 12px 0 8px; letter-spacing: -0.5px; }
+    .lead { color: var(--muted); font-size: 0.95rem; }
+    .section-title { font-weight: 800; font-size: 0.9rem; margin: 22px 0 10px; }
+    .tiers { display: grid; gap: 10px; }
+    .tier { position: relative; display: flex; align-items: center; gap: 14px; padding: 14px 16px; background: white; border: 2px solid transparent; border-radius: 20px; box-shadow: var(--shadow); cursor: pointer; transition: border-color .15s, transform .15s; }
+    .tier:active { transform: scale(0.99); }
+    .tier input { position: absolute; opacity: 0; pointer-events: none; }
+    .tier:has(input:checked) { border-color: var(--mint); background: #fbfffc; }
+    .tier:has(input:focus-visible) { outline: 3px solid var(--mint-soft); }
+    .tier-emoji { font-size: 1.9rem; width: 2.4rem; text-align: center; flex: none; }
+    .tier-text b { display: block; font-size: 1rem; }
+    .tier-text small { display: block; color: var(--muted); font-size: 0.82rem; }
+    .tier-price { margin-left: auto; font-weight: 800; white-space: nowrap; }
+    .tier-check { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--line); flex: none; display: grid; place-items: center; font-size: 0.75rem; color: white; }
+    .tier:has(input:checked) .tier-check { background: var(--mint-deep); border-color: var(--mint-deep); }
+    .methods { display: grid; gap: 10px; }
+    .method { display: flex; align-items: center; gap: 12px; padding: 15px 18px; border-radius: 18px; text-decoration: none; font-weight: 800; box-shadow: var(--shadow); }
+    .method small { display: block; font-weight: 500; font-size: 0.8rem; opacity: 0.8; }
+    .method .go { margin-left: auto; font-size: 1.3rem; }
+    .method-toss { background: #3182f6; color: white; }
+    .method-kakaopay { background: #ffeb00; color: #191600; }
+    .method-kofi { background: white; color: var(--ink); }
+    .logo { width: 34px; height: 34px; border-radius: 12px; display: grid; place-items: center; font-size: 0.8rem; font-weight: 900; flex: none; background: rgb(255 255 255 / 25%); }
+    .method-kakaopay .logo { background: #191600; color: #ffeb00; }
+    .method-kofi .logo { background: #ff5e5b; color: white; }
+    .total { text-align: center; margin: 18px 0 12px; color: var(--muted); font-size: 0.9rem; }
+    .total b { color: var(--ink); font-size: 1.15rem; }
+    .soon { background: white; border-radius: 18px; padding: 16px; text-align: center; color: var(--muted); font-size: 0.9rem; box-shadow: var(--shadow); }
+    .notes { margin-top: 26px; background: #f7f1e9; border-radius: 18px; padding: 16px 18px; font-size: 0.86rem; color: #6f675e; }
+    .notes ul { margin: 6px 0 0; padding-left: 18px; }
+    .notes li { margin: 4px 0; }
+    .other { margin-top: 22px; text-align: center; font-size: 0.88rem; color: var(--muted); }
+    .share { margin-top: 8px; padding: 10px 18px; border-radius: 999px; background: var(--mint-soft); color: var(--mint-deep); font-weight: 700; border: none; font: inherit; cursor: pointer; }
+    .thanks { text-align: center; margin-top: 28px; font-size: 0.85rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <main>
+    <a class="back" href="/">← Pomotrip으로 돌아가기</a>
+
+    <section class="hero">
+      <span class="cup" aria-hidden="true">☕</span>
+      <h1>뽀모트립에 커피 한 잔</h1>
+      <p class="lead">
+        {% if message %}{{ message }}{% else %}
+        뽀모트립은 혼자 만드는 작은 서비스예요.<br>
+        보내 주신 마음은 서버비와 새 여행지를 만드는 데 쓸게요.
+        {% endif %}
+      </p>
+    </section>
+
+    <p class="section-title">얼마나 응원할까요?</p>
+    <div class="tiers" role="radiogroup" aria-label="후원 금액">
+      {% for t in tiers %}
+      <label class="tier">
+        <input type="radio" name="tier" value="{{ t.price }}" data-name="{{ t.name }}" {% if t.key == default_tier %}checked{% endif %}>
+        <span class="tier-emoji" aria-hidden="true">{{ t.emoji }}</span>
+        <span class="tier-text"><b>{{ t.name }}</b><small>{{ t.note }}</small></span>
+        <span class="tier-price">{{ "{:,}".format(t.price) }}원</span>
+        <span class="tier-check" aria-hidden="true">✓</span>
+      </label>
+      {% endfor %}
+    </div>
+
+    <p class="total"><span id="tier-name">{{ (tiers | selectattr("key", "equalto", default_tier) | first).name }}</span> ·
+      <b id="tier-price">{{ "{:,}".format((tiers | selectattr("key", "equalto", default_tier) | first).price) }}원</b></p>
+
+    {% if methods %}
+    <div class="methods">
+      {% for m in methods %}
+      <a class="method method-{{ m.key }}" href="{{ m.url }}{% if m.amount_in_url %}/{{ (tiers | selectattr('key', 'equalto', default_tier) | first).price }}{% endif %}"
+         data-base="{{ m.url }}" data-amount="{{ 'true' if m.amount_in_url else 'false' }}" data-method="{{ m.key }}"
+         target="_blank" rel="noopener">
+        <span class="logo" aria-hidden="true">{% if m.key == 'toss' %}toss{% elif m.key == 'kakaopay' %}pay{% else %}♥{% endif %}</span>
+        <span>{{ m.label }}<small>{{ m.hint }}</small></span>
+        <span class="go" aria-hidden="true">›</span>
+      </a>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="soon">후원 창구를 준비하고 있어요 🌱<br>마음만으로도 정말 고마워요!</p>
+    {% endif %}
+
+    <div class="notes">
+      <b>알아 두세요</b>
+      <ul>
+        <li>후원은 한 번만 보내는 선물이에요. 정기 결제가 아니에요.</li>
+        <li>후원해도, 안 해도 뽀모트립의 모든 기능은 똑같이 무료예요.</li>
+        <li>돈은 뽀모트립 서버를 거치지 않고, 고른 송금 앱 안에서 바로 보내져요.</li>
+        <li>잘못 보냈다면 {% if contact_email %}<a href="mailto:{{ contact_email }}">{{ contact_email }}</a>{% else %}<a href="https://github.com/keemsub/ppomo/issues">GitHub 이슈</a>{% endif %}로 알려 주세요. 확인 후 돌려드려요.</li>
+      </ul>
+    </div>
+
+    <div class="other">
+      <p>돈 말고도 응원하는 방법이 있어요.<br>친구에게 뽀모트립을 알려 주세요!</p>
+      <button id="share" class="share" type="button">🔗 뽀모트립 공유하기</button>
+    </div>
+
+    <p class="thanks">고마워요. 오늘도 즐거운 집중 여행 되세요 🧳</p>
+  </main>
+
+  <script>
+    // 금액을 고르면 화면 아래 금액과 토스 링크(금액 미리 채움)를 바꿔요.
+    const radios = document.querySelectorAll('input[name="tier"]');
+    const won = (n) => Number(n).toLocaleString("ko-KR") + "원";
+    function update() {
+      const picked = document.querySelector('input[name="tier"]:checked');
+      if (!picked) return;
+      document.getElementById("tier-name").textContent = picked.dataset.name;
+      document.getElementById("tier-price").textContent = won(picked.value);
+      document.querySelectorAll('.method[data-amount="true"]').forEach((a) => {
+        a.href = a.dataset.base + "/" + picked.value;
+      });
+    }
+    radios.forEach((r) => r.addEventListener("change", update));
+    update();
+
+    // 방문 통계(GoatCounter)가 켜져 있으면 어떤 방법을 눌렀는지만 세요 (금액·개인정보 없음).
+    document.querySelectorAll(".method").forEach((a) => a.addEventListener("click", () => {
+      try { window.goatcounter && window.goatcounter.count({ path: "event/support-" + a.dataset.method, event: true }); } catch (e) {}
+    }));
+
+    document.getElementById("share").addEventListener("click", async () => {
+      const data = { title: "Pomotrip 뽀모트립", text: "집중한 만큼 캐릭터가 지도 위를 여행하는 뽀모도로 타이머", url: location.origin + "/" };
+      try {
+        if (navigator.share) await navigator.share(data);
+        else { await navigator.clipboard.writeText(data.url); document.getElementById("share").textContent = "✓ 주소를 복사했어요"; }
+      } catch (e) {}
+    });
+  </script>
+</body>
+</html>
