@@ -1,0 +1,84 @@
+{# 첫 화면 아래 소개: 처음 온 사람에게 설명하고, 검색엔진이 뽀모트립을 이해하게 도와요.
+   문장은 _("…") 안에 한국어로 쓰고, 영어는 app/i18n/en.json 에 있어요. #}
+<section id="about" class="about" aria-labelledby="about-title">
+  <div class="about-inner">
+    <h1 id="about-title">{{ _("뽀모트립, 걸으며 떠나는 뽀모도로 타이머") }}</h1>
+    <p class="about-lead">{{ _("뽀모트립은 집중한 시간만큼 새록이와 내 캐릭터가 지도 위를 걸어가는 무료 뽀모도로 타이머예요. 공부하거나 일하는 동안 타이머를 켜 두면, 한 번 집중할 때마다 실제 장소에 한 걸음씩 가까워져요.") }}</p>
+
+    <h2>{{ _("이렇게 써요") }}</h2>
+    <ol class="about-steps">
+      <li>
+        <span class="about-num" aria-hidden="true">1</span>
+        <div><b>{{ _("목적지 고르기") }}</b><p>{{ _("가고 싶은 곳을 검색하거나 🎲 랜덤으로 근처 명소를 뽑아요. 비행기 모드로 해외 도시에, 기차 모드로 국내 여행지에 갈 수도 있어요.") }}</p></div>
+      </li>
+      <li>
+        <span class="about-num" aria-hidden="true">2</span>
+        <div><b>{{ _("집중 시작") }}</b><p>{{ _("25분, 50분 또는 원하는 시간을 정하고 시작을 눌러요. 집중하는 동안 캐릭터가 진짜 길을 따라 걸어가요.") }}</p></div>
+      </li>
+      <li>
+        <span class="about-num" aria-hidden="true">3</span>
+        <div><b>{{ _("쉬고, 이어 가기") }}</b><p>{{ _("집중이 끝나면 잠깐 쉬어요. 다음 집중에서 남은 길을 이어 걸어 목적지에 도착해요.") }}</p></div>
+      </li>
+    </ol>
+
+    <h2>{{ _("뽀모트립에서 할 수 있는 것") }}</h2>
+    <ul class="about-features">
+      <li><span aria-hidden="true">🚶</span><b>{{ _("세 가지 여행") }}</b><small>{{ _("동네 걷기, 비행기 해외여행, 기차 국내 여행") }}</small></li>
+      <li><span aria-hidden="true">🗺️</span><b>{{ _("진짜 지도") }}</b><small>{{ _("실제 길과 거리 시점으로 걸어가는 모습을 봐요") }}</small></li>
+      <li><span aria-hidden="true">🌱</span><b>{{ _("자라는 새록이") }}</b><small>{{ _("집중할수록 새싹이 자라 꽃이 피어요") }}</small></li>
+      <li><span aria-hidden="true">👕</span><b>{{ _("꾸미기") }}</b><small>{{ _("걸어서 모은 발자국 코인으로 옷과 모자를 골라요") }}</small></li>
+      <li><span aria-hidden="true">🎧</span><b>{{ _("잔잔한 배경 소리") }}</b><small>{{ _("빗소리, 장작 소리, 파도 소리, 숲속 새소리") }}</small></li>
+      <li><span aria-hidden="true">🌦️</span><b>{{ _("날씨와 시간") }}</b><small>{{ _("지금 날씨와 낮·밤에 맞춰 하늘이 바뀌어요") }}</small></li>
+    </ul>
+
+    <h2>{{ _("뽀모도로 기법이란?") }}</h2>
+    <p>{{ _("정해진 시간 동안 한 가지 일에만 집중하고, 짧게 쉬기를 반복하는 시간 관리 방법이에요. 보통 25분 집중하고 5분 쉬며, 네 번 하고 나면 15~30분쯤 길게 쉬어요. 시간을 작게 나누면 시작하기가 쉬워지고, 중간중간 쉬어서 오래 해도 덜 지쳐요.") }}</p>
+    <p>{{ _("뽀모트립은 여기에 작은 여행을 더했어요. 오늘 집중한 시간이 지도 위의 길로 남아서, 쌓이는 게 눈에 보여요.") }}</p>
+
+    <h2>{{ _("자주 묻는 질문") }}</h2>
+    <div class="faq">
+      <details>
+        <summary>{{ _("무료인가요?") }}</summary>
+        <p>{{ _("네. 타이머와 여행 기능은 모두 무료이고, 회원가입 없이 바로 시작할 수 있어요.") }}</p>
+      </details>
+      <details>
+        <summary>{{ _("앱을 설치해야 하나요?") }}</summary>
+        <p>{{ _("아니요. 브라우저에서 바로 열려요. 휴대폰에서 '홈 화면에 추가'를 하면 앱처럼 쓸 수 있어요.") }}</p>
+      </details>
+      <details>
+        <summary>{{ _("진짜로 걸어야 하나요?") }}</summary>
+        <p>{{ _("아니요. 책상에 앉아 집중하는 동안 캐릭터가 대신 걸어요. 사람이 걷는 속도(시속 약 4.5km)로 거리를 계산해요.") }}</p>
+      </details>
+      <details>
+        <summary>{{ _("집중 시간은 바꿀 수 있나요?") }}</summary>
+        <p>{{ _("네. 25분, 50분 말고도 1분부터 180분까지 원하는 만큼 정할 수 있어요.") }}</p>
+      </details>
+      <details>
+        <summary>{{ _("다른 탭을 보거나 화면을 꺼도 타이머가 가나요?") }}</summary>
+        <p>{{ _("네. 시작한 시각을 기준으로 계산해서, 다시 돌아오면 그동안 걸은 만큼 가 있어요.") }}</p>
+      </details>
+      <details>
+        <summary>{{ _("기록은 어디에 저장되나요?") }}</summary>
+        <p>{{ _("이 브라우저에 저장돼요. 로그인하면 계정에도 저장돼서 휴대폰을 바꿔도 여정이 이어져요.") }}</p>
+      </details>
+      <details>
+        <summary>{{ _("키보드로도 쓸 수 있나요?") }}</summary>
+        <p>{{ _("컴퓨터에서는 Space로 시작·일시정지, M으로 소리 켜기·끄기, F로 전체 화면을 바꿀 수 있어요.") }}</p>
+      </details>
+    </div>
+
+    <footer class="about-foot">
+      <p class="about-links">
+        <a href="/support">{{ _("후원하기") }}</a> ·
+        <a href="mailto:{{ contact_email }}">{{ _("문의하기") }}</a> ·
+        <a href="/privacy">{{ _("개인정보처리방침") }}</a> ·
+        <a href="/terms">{{ _("이용약관") }}</a>
+      </p>
+      <p class="about-links">
+        <a href="/?lang=ko" hreflang="ko" lang="ko"{% if lang == 'ko' %} aria-current="page"{% endif %}>한국어</a> ·
+        <a href="/en" hreflang="en" lang="en"{% if lang == 'en' %} aria-current="page"{% endif %}>English</a>
+      </p>
+      <a class="about-top" href="#top">{{ _("↑ 타이머로 돌아가기") }}</a>
+    </footer>
+  </div>
+</section>

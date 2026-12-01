@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="ko">
+<html lang="{{ lang }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#fff6ec">
-  <title>후원하기 · Pomotrip</title>
-  <meta name="description" content="뽀모트립을 광고 없이, 무료로 계속 만들 수 있게 커피 한 잔으로 응원해 주세요.">
+  <title>{{ _("후원하기 · Pomotrip") }}</title>
+  <meta name="description" content="{{ _("뽀모트립을 광고 없이, 무료로 계속 만들 수 있게 커피 한 잔으로 응원해 주세요.") }}">
   <link rel="icon" type="image/svg+xml" href="/static/icons/icon.svg">
   <link rel="icon" type="image/png" href="/static/icons/icon-192.png">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
@@ -23,9 +23,11 @@
 </head>
 <body>
   <main>
-    <a class="back" href="/">← Pomotrip으로 돌아가기</a>
+    <a class="back" href="{{ '/en' if lang == 'en' else '/' }}">{{ _("← Pomotrip으로 돌아가기") }}</a>
     {% include "_support_body.html" %}
   </main>
+  <script id="i18n-dict" type="application/json">{{ i18n | tojson }}</script>
+  <script src="/static/i18n.js"></script>
   <script src="/static/support.js"></script>
 </body>
 </html>

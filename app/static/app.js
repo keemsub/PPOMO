@@ -9,40 +9,41 @@ let WALK_KMH = 4.5; // 서버 설정(/api/config)으로 덮어써요
 
 const CHARACTERS = [
   // 뽀모트립 대표 캐릭터 (그림은 pets.js의 saerok)
-  { id: "saerok", emoji: "🌱", name: "새록이", line: "걸을수록 새싹이 자라요" },
-  { id: "turtle", emoji: "🐢", name: "거북이", line: "느려도 끝까지 가요" },
-  { id: "snail", emoji: "🐌", name: "달팽이", line: "한 걸음씩, 천천히" },
-  { id: "penguin", emoji: "🐧", name: "펭귄", line: "뒤뚱뒤뚱 산책 중" },
-  { id: "cat", emoji: "🐈", name: "고양이", line: "골목 구석구석 탐험가" },
-  { id: "dog", emoji: "🐕", name: "강아지", line: "신나서 앞장서요" },
-  { id: "rabbit", emoji: "🐇", name: "토끼", line: "깡총깡총 가볍게" },
-  { id: "hedgehog", emoji: "🦔", name: "고슴도치", line: "조용히 꾸준히" },
-  { id: "duck", emoji: "🦆", name: "오리", line: "물가를 좋아해요" },
-  { id: "chick", emoji: "🐥", name: "병아리", line: "삐약삐약 졸졸 따라가요" },
-  { id: "hamster", emoji: "🐹", name: "햄스터", line: "볼 빵빵, 간식 챙겼어요" },
-  { id: "squirrel", emoji: "🐿️", name: "다람쥐", line: "도토리 찾으며 가요" },
-  { id: "fox", emoji: "🦊", name: "여우", line: "지름길을 알고 있어요" },
-  { id: "bear", emoji: "🐻", name: "곰", line: "든든하게 같이 걸어요" },
-  { id: "panda", emoji: "🐼", name: "판다", line: "대나무 숲까지 느긋하게" },
-  { id: "koala", emoji: "🐨", name: "코알라", line: "졸려도 꼭 붙어 가요" },
-  { id: "otter", emoji: "🦦", name: "수달", line: "냇가에서 쉬어 가요" },
-  { id: "sloth", emoji: "🦥", name: "나무늘보", line: "세상에서 제일 느긋하게" },
-  { id: "frog", emoji: "🐸", name: "개구리", line: "폴짝폴짝 신나게" },
-  { id: "unicorn", emoji: "🦄", name: "유니콘", line: "반짝반짝 꿈길을 걸어요" },
-  { id: "dino", emoji: "🦕", name: "공룡", line: "쿵쿵, 큰 걸음으로" },
+  { id: "saerok", emoji: "🌱", name: T("새록이"), line: T("걸을수록 새싹이 자라요") },
+  { id: "turtle", emoji: "🐢", name: T("거북이"), line: T("느려도 끝까지 가요") },
+  { id: "snail", emoji: "🐌", name: T("달팽이"), line: T("한 걸음씩, 천천히") },
+  { id: "penguin", emoji: "🐧", name: T("펭귄"), line: T("뒤뚱뒤뚱 산책 중") },
+  { id: "cat", emoji: "🐈", name: T("고양이"), line: T("골목 구석구석 탐험가") },
+  { id: "dog", emoji: "🐕", name: T("강아지"), line: T("신나서 앞장서요") },
+  { id: "rabbit", emoji: "🐇", name: T("토끼"), line: T("깡총깡총 가볍게") },
+  { id: "hedgehog", emoji: "🦔", name: T("고슴도치"), line: T("조용히 꾸준히") },
+  { id: "duck", emoji: "🦆", name: T("오리"), line: T("물가를 좋아해요") },
+  { id: "chick", emoji: "🐥", name: T("병아리"), line: T("삐약삐약 졸졸 따라가요") },
+  { id: "hamster", emoji: "🐹", name: T("햄스터"), line: T("볼 빵빵, 간식 챙겼어요") },
+  { id: "squirrel", emoji: "🐿️", name: T("다람쥐"), line: T("도토리 찾으며 가요") },
+  { id: "fox", emoji: "🦊", name: T("여우"), line: T("지름길을 알고 있어요") },
+  { id: "bear", emoji: "🐻", name: T("곰"), line: T("든든하게 같이 걸어요") },
+  { id: "panda", emoji: "🐼", name: T("판다"), line: T("대나무 숲까지 느긋하게") },
+  { id: "koala", emoji: "🐨", name: T("코알라"), line: T("졸려도 꼭 붙어 가요") },
+  { id: "otter", emoji: "🦦", name: T("수달"), line: T("냇가에서 쉬어 가요") },
+  { id: "sloth", emoji: "🦥", name: T("나무늘보"), line: T("세상에서 제일 느긋하게") },
+  { id: "frog", emoji: "🐸", name: T("개구리"), line: T("폴짝폴짝 신나게") },
+  { id: "unicorn", emoji: "🦄", name: T("유니콘"), line: T("반짝반짝 꿈길을 걸어요") },
+  { id: "dino", emoji: "🦕", name: T("공룡"), line: T("쿵쿵, 큰 걸음으로") },
 ];
 
 // 'cute'는 직접 만든 단순한 지도예요 (app/static/map/cute.json): 파스텔 색, 큰 길만, 도시 이름만.
 const MAP_STYLES = [
-  { id: "cute", name: "귀여운", url: "/static/map/cute.json", pitch: 40 },
-  { id: "liberty", name: "3D 거리", url: "https://tiles.openfreemap.org/styles/liberty", pitch: 55 },
-  { id: "positron", name: "파스텔", url: "https://tiles.openfreemap.org/styles/positron", pitch: 45 },
-  { id: "bright", name: "선명", url: "https://tiles.openfreemap.org/styles/bright", pitch: 50 },
+  { id: "cute", name: T("귀여운"), url: "/static/map/cute.json", pitch: 40 },
+  { id: "liberty", name: T("3D 거리"), url: "https://tiles.openfreemap.org/styles/liberty", pitch: 55 },
+  { id: "positron", name: T("파스텔"), url: "https://tiles.openfreemap.org/styles/positron", pitch: 45 },
+  { id: "bright", name: T("선명"), url: "https://tiles.openfreemap.org/styles/bright", pitch: 50 },
 ];
 
 const $ = (id) => document.getElementById(id);
 // 받침에 따라 조사를 골라요: josa("펭귄", "이", "가") → "이"
 const josa = (word, withBatchim, without) => {
+  if (LANG !== "ko") return ""; // 영어에는 조사가 없어요
   const c = word.charCodeAt(word.length - 1);
   return c >= 0xac00 && c <= 0xd7a3 && (c - 0xac00) % 28 ? withBatchim : without;
 };
@@ -94,10 +95,13 @@ const flying = () => travelMode === "fly";
 // 비행기·기차처럼 '정해진 소요시간'만큼 타고 가는 모드
 const riding = () => travelMode !== "walk";
 const RIDES = {
-  fly: { icon: "✈️", arrive: "🛬", noun: "비행", verb: "날아요", did: "날았어요", go: "이륙", origin: FLIGHTS.origin, modal: "fly-modal" },
-  train: { icon: "🚄", arrive: "🚉", noun: "기차", verb: "달려요", did: "달렸어요", go: "출발", origin: TRAINS.origin, modal: "train-modal" },
+  fly: { icon: "✈️", arrive: "🛬", noun: T("비행"), go: T("이륙"), origin: FLIGHTS.origin, modal: "fly-modal" },
+  train: { icon: "🚄", arrive: "🚉", noun: T("기차"), go: T("출발"), origin: TRAINS.origin, modal: "train-modal" },
 };
 const ride = () => RIDES[travelMode];
+// "어디까지 이어서 걸어요/날아요/달려요" (영어는 동사 위치가 달라서 문장째로 번역해요)
+const keepGoingText = () =>
+  T({ walk: "{name}까지 이어서 걸어요", fly: "{name}까지 이어서 날아요", train: "{name}까지 이어서 달려요" }[travelMode], { name: journey.name });
 const PRESET_MINUTES = [25, 50];
 const clampMinutes = (m) => Math.min(180, Math.max(1, Math.round(Number(m) || 25)));
 let minutes = clampMinutes(store.get("minutes", 25));
@@ -105,14 +109,14 @@ let minutes = clampMinutes(store.get("minutes", 25));
 const CATALOG = JSON.parse($("avatar-catalog").textContent);
 const ITEMS = Object.fromEntries(CATALOG.items.map((i) => [i.id, i]));
 const SLOTS = [
-  { id: "shop", name: "❄️ 한정" },
-  { id: "hair", name: "머리" },
-  { id: "top", name: "옷" },
-  { id: "hat", name: "모자" },
-  { id: "face", name: "얼굴" },
-  { id: "neck", name: "목" },
-  { id: "bag", name: "가방" },
-  { id: "color", name: "색" },
+  { id: "shop", name: T("❄️ 한정") },
+  { id: "hair", name: T("머리") },
+  { id: "top", name: T("옷") },
+  { id: "hat", name: T("모자") },
+  { id: "face", name: T("얼굴") },
+  { id: "neck", name: T("목") },
+  { id: "bag", name: T("가방") },
+  { id: "color", name: T("색") },
 ];
 const DEFAULT_OUTFIT = {
   hair: "hair-short",
@@ -637,8 +641,8 @@ function flyCamera(animate = true) {
 // 시작 버튼을 누르는 순간 바로 떠올라요: 공항에서 점점 높이 올라가며 지구가 보일 때까지.
 function takeOff() {
   $("status").textContent = flying()
-    ? `🛫 이륙! ${journey.name}까지 지구 위를 날아가요`
-    : `🚄 출발! ${journey.line} 타고 ${journey.name}까지 달려요`;
+    ? T("🛫 이륙! {name}까지 지구 위를 날아가요", { name: journey.name })
+    : T("🚄 출발! {line} 타고 {name}까지 달려요", { line: journey.line, name: journey.name });
   lastFollow = Date.now() + 7000;
   takeoffUntil = Date.now() + 7000;
   document.body.classList.remove("takeoff");
@@ -705,7 +709,7 @@ function renderFlights() {
       '<button type="button"><span class="fly-flag"></span><span class="fly-main"><b></b><span class="addr"></span></span><span class="fly-time"></span></button>';
     li.querySelector(".fly-flag").textContent = c.flag;
     li.querySelector("b").textContent = c.name;
-    li.querySelector(".addr").textContent = `${c.country} · ${c.code} · ${minutes}분 집중 ${sessions}번`;
+    li.querySelector(".addr").textContent = `${c.country} · ${c.code} · ${T("{m}분 집중 {n}번", { m: minutes, n: sessions })}`;
     li.querySelector(".fly-time").textContent = formatMinutes(c.minutes);
     li.querySelector("button").addEventListener("click", () => setFlight(c));
     list.appendChild(li);
@@ -739,8 +743,8 @@ function setFlight(city) {
   const sessions = Math.ceil(city.minutes / minutes);
   $("status").textContent =
     sessions > 1
-      ? `✈️ ${city.name}까지 ${formatMinutes(city.minutes)} 비행! ${formatMinutes(minutes)} 집중을 ${sessions}번 하면 도착해요`
-      : `✈️ ${city.name}까지 ${formatMinutes(city.minutes)} 비행! 시작 버튼을 누르면 이륙해요`;
+      ? T("✈️ {city}까지 {time} 비행! {m} 집중을 {n}번 하면 도착해요", { city: city.name, time: formatMinutes(city.minutes), m: formatMinutes(minutes), n: sessions })
+      : T("✈️ {city}까지 {time} 비행! 시작 버튼을 누르면 이륙해요", { city: city.name, time: formatMinutes(city.minutes) });
 }
 
 function renderTrains() {
@@ -752,9 +756,9 @@ function renderTrains() {
     li.innerHTML =
       '<button type="button"><span class="fly-flag">🚄</span><span class="fly-main"><b></b><span class="addr"></span></span><span class="fly-time"></span></button>';
     li.querySelector("b").textContent = r.name;
-    li.querySelector(".addr").textContent = `${r.line} · ${r.stops.length - 2 > 0 ? `${r.stops.slice(1, -1).join("·")} 지나서` : "직행"}`;
+    li.querySelector(".addr").textContent = `${r.line} · ${r.stops.length - 2 > 0 ? T("{stops} 지나서", { stops: r.stops.slice(1, -1).join("·") }) : T("직행")}`;
     li.querySelector(".fly-time").textContent = formatMinutes(r.minutes);
-    li.title = `${minutes}분 집중 ${sessions}번`;
+    li.title = T("{m}분 집중 {n}번", { m: minutes, n: sessions });
     li.querySelector("button").addEventListener("click", () => setTrain(r));
     list.appendChild(li);
   }
@@ -783,7 +787,7 @@ function setTrain(r) {
   setView("map", false);
   setTimeout(overview, 450);
   setTimeout(() => !session && flyCamera(), 3000);
-  $("status").textContent = `🚄 ${r.line} 타고 ${r.name}까지 ${formatMinutes(r.minutes)}! 시작 버튼을 누르면 출발해요`;
+  $("status").textContent = T("🚄 {line} 타고 {name}까지 {time}! 시작 버튼을 누르면 출발해요", { line: r.line, name: r.name, time: formatMinutes(r.minutes) });
 }
 
 // 목적지를 정하면 '도착까지 걸리는 시간'으로 타이머를 맞춰요 (최대 3시간, 넘으면 여러 번에 나눠 가요)
@@ -819,8 +823,8 @@ function setTravelMode(mode) {
     const o = ride().origin;
     map.easeTo({ center: [o.lon, o.lat], zoom: flying() ? 11.5 : 13.5, pitch: 40, bearing: 0, duration: 1000 });
   }
-  const empty = { walk: "목적지를 정하고 집중을 시작해요", fly: "✈️ 어느 나라로 날아갈까요? 목적지를 골라 주세요", train: "🚄 서울역에서 어디로 갈까요? 목적지를 골라 주세요" };
-  $("status").textContent = journey ? `${journey.name}까지 이어서 ${riding() ? ride().verb : "걸어요"}` : empty[travelMode];
+  const empty = { walk: T("목적지를 정하고 집중을 시작해요"), fly: T("✈️ 어느 나라로 날아갈까요? 목적지를 골라 주세요"), train: T("🚄 서울역에서 어디로 갈까요? 목적지를 골라 주세요") };
+  $("status").textContent = journey ? keepGoingText() : empty[travelMode];
   $("dest-flag").textContent = riding() ? ride().icon : "🏁";
 }
 
@@ -851,11 +855,11 @@ function renderSound() {
   const on = Sound.playing();
   const info = Sound.SOUNDS.find((x) => x.id === on);
   $("sound-icon").textContent = info ? info.icon : "🎧";
-  $("sound-label").textContent = info ? "켜짐" : "소리";
+  $("sound-label").textContent = info ? T("켜짐") : T("소리");
   $("sound-btn").classList.toggle("on", !!info);
   const box = $("sound-options");
   box.innerHTML = "";
-  for (const opt of [{ id: null, icon: "🔇", name: "끄기" }, ...Sound.SOUNDS]) {
+  for (const opt of [{ id: null, icon: "🔇", name: T("끄기") }, ...Sound.SOUNDS]) {
     const b = document.createElement("button");
     b.className = `sound-option${opt.id === on ? " active" : ""}`;
     b.innerHTML = '<span class="sound-emoji"></span><span></span>';
@@ -904,7 +908,7 @@ function renderRandomKm() {
     box.appendChild(b);
   }
   const walkMin = Math.round((randomKm / WALK_KMH) * 60);
-  $("btn-random").textContent = `${randomKm}km 안의 명소 뽑기 · 걸어서 최대 ${formatMinutes(walkMin)}`;
+  $("btn-random").textContent = T("{km}km 안의 명소 뽑기 · 걸어서 최대 {time}", { km: randomKm, time: formatMinutes(walkMin) });
 }
 
 function rollDice() {
@@ -1041,21 +1045,21 @@ function renderMapStart() {
   btn.hidden = !!session;
   btn.disabled = !ready;
   btn.textContent = ready
-    ? `▶ ${formatMinutes(minutes)} 집중 시작${riding() ? ` · ${ride().go}` : ""}`
-    : journey ? "도착했어요! 새 목적지를 골라 주세요" : "목적지를 먼저 골라 주세요";
+    ? `▶ ${T("{time} 집중 시작", { time: formatMinutes(minutes) })}${riding() ? ` · ${ride().go}` : ""}`
+    : journey ? T("도착했어요! 새 목적지를 골라 주세요") : T("목적지를 먼저 골라 주세요");
 }
 
 function renderJourney(liveMeters) {
   renderMapStart();
   $("journey-flag").textContent = riding() ? ride().icon : "🏁";
   if (!journey) {
-    $("dest-name").textContent = "목적지를 정해 주세요";
+    $("dest-name").textContent = T("목적지를 정해 주세요");
     $("dest-pct").textContent = "";
-    $("journey-name").textContent = "목적지 없음";
+    $("journey-name").textContent = T("목적지 없음");
     $("journey-mode").textContent = "";
-    $("journey-text").textContent = "돌아가서 목적지를 정해 주세요";
+    $("journey-text").textContent = T("돌아가서 목적지를 정해 주세요");
     $("journey-bar").style.width = "0";
-    if (!running()) $("clock-sub").textContent = "집중 준비";
+    if (!running()) $("clock-sub").textContent = T("집중 준비");
     return;
   }
   const walkedM = liveMeters ?? journey.walked_m;
@@ -1063,21 +1067,21 @@ function renderJourney(liveMeters) {
   const pctText = `${pct.toFixed(pct < 1 ? 1 : 0)}%`;
   const left = Math.max(0, journey.route.distance_m - walkedM);
   $("dest-name").textContent = journey.name;
-  $("dest-pct").textContent = left <= 0 ? "도착" : pctText;
+  $("dest-pct").textContent = left <= 0 ? T("도착") : pctText;
   if (riding()) {
     const total = journey.flight_min;
     const done = walkedM / speedPerMin();
-    $("journey-name").textContent = flying() ? `${journey.name} (${journey.code})` : `${journey.name}역`;
+    $("journey-name").textContent = flying() ? `${journey.name} (${journey.code})` : T("{name}역", { name: journey.name });
     $("journey-flag").textContent = journey.flag;
     $("journey-bar").style.width = `${pct}%`;
     $("journey-mode").textContent = flying()
       ? `✈️ ${FLIGHTS.origin.name} → ${journey.flag} ${journey.name}`
       : `🚄 ${journey.line} · ${TRAINS.origin.name} → ${journey.name}`;
     $("journey-text").textContent =
-      left <= 0 ? "도착했어요! 다음 여행지를 골라 볼까요?" : `${ride().noun} ${formatMinutes(total)} 중 ${formatMinutes(Math.floor(done))} · ${pctText}`;
+      left <= 0 ? T("도착했어요! 다음 여행지를 골라 볼까요?") : T("{noun} {total} 중 {done} · {pct}", { noun: ride().noun, total: formatMinutes(total), done: formatMinutes(Math.floor(done)), pct: pctText });
     if (!running()) {
       const leftMin = Math.ceil(left / speedPerMin());
-      $("clock-sub").textContent = left > 0 ? `이번 집중으로 ${formatMinutes(Math.min(minutes, leftMin))} ${ride().noun}` : "도착 완료";
+      $("clock-sub").textContent = left > 0 ? T("이번 집중으로 {time} {noun}", { time: formatMinutes(Math.min(minutes, leftMin)), noun: ride().noun }) : T("도착 완료");
     }
     return;
   }
@@ -1085,13 +1089,13 @@ function renderJourney(liveMeters) {
   $("journey-bar").style.width = `${pct}%`;
   $("journey-text").textContent =
     left <= 0
-      ? "도착했어요! 새 목적지를 정해 볼까요?"
-      : `${formatDistance(journey.route.distance_m)} 중 ${formatDistance(walkedM)} · ${pctText}`;
+      ? T("도착했어요! 새 목적지를 정해 볼까요?")
+      : T("{total} 중 {done} · {pct}", { total: formatDistance(journey.route.distance_m), done: formatDistance(walkedM), pct: pctText });
   $("journey-mode").textContent =
-    journey.route.mode === "road" ? `${wagwa(character.name)} 가는 길` : `${wagwa(character.name)} 가는 길 · 직선`;
+    journey.route.mode === "road" ? T("{who} 가는 길", { who: wagwa(character.name) }) : T("{who} 가는 길 · 직선", { who: wagwa(character.name) });
   const sessionM = speedPerMin() * minutes;
   if (!running()) {
-    $("clock-sub").textContent = left > 0 ? `이번 집중으로 ${formatDistance(Math.min(sessionM, left))}` : "도착 완료";
+    $("clock-sub").textContent = left > 0 ? T("이번 집중으로 {dist}", { dist: formatDistance(Math.min(sessionM, left)) }) : T("도착 완료");
   }
 }
 
@@ -1101,9 +1105,9 @@ function todayRecord() {
 
 function renderToday() {
   const today = todayRecord();
-  $("stat-minutes").textContent = `${today.minutes}분`;
+  $("stat-minutes").textContent = T("{m}분", { m: today.minutes });
   $("stat-meters").textContent = formatDistance(today.meters);
-  $("stat-sessions").textContent = `${today.sessions ?? Math.round(today.minutes / 25)}번`;
+  $("stat-sessions").textContent = T("{n}번", { n: today.sessions ?? Math.round(today.minutes / 25) });
 }
 
 // 지금은 코인 아이템이 모두 무료예요 (app/avatar.py의 ALL_ITEMS_FREE). 끄면 코인으로 사는 방식으로 돌아가요.
@@ -1152,9 +1156,9 @@ function renderCharacter() {
 }
 
 const PALETTES = [
-  { key: "skin", name: "피부", colors: CATALOG.skin_tones },
-  { key: "hairColor", name: "머리색", colors: CATALOG.hair_colors },
-  { key: "topColor", name: "옷 색", colors: CATALOG.top_colors },
+  { key: "skin", name: T("피부"), colors: CATALOG.skin_tones },
+  { key: "hairColor", name: T("머리색"), colors: CATALOG.hair_colors },
+  { key: "topColor", name: T("옷 색"), colors: CATALOG.top_colors },
 ];
 
 function renderCloset() {
@@ -1206,7 +1210,7 @@ function renderCloset() {
   if (closetSlot === "shop") renderShopBanner();
   const items = closetSlot === "shop" ? CATALOG.items.filter((i) => i.krw > 0) : CATALOG.items.filter((i) => i.slot === closetSlot);
   if (["hat", "face", "neck", "bag"].includes(closetSlot)) {
-    items.unshift({ id: null, slot: closetSlot, name: "없음", icon: "", price: 0 });
+    items.unshift({ id: null, slot: closetSlot, name: T("없음"), icon: "", price: 0 });
   }
   for (const item of items) {
     const btn = document.createElement("button");
@@ -1226,15 +1230,15 @@ function renderCloset() {
     }
     btn.querySelector(".name").textContent = item.name;
     btn.querySelector(".tag").textContent = worn
-      ? "착용 중"
+      ? T("착용 중")
       : mine
-        ? "입기"
+        ? T("입기")
         : item.krw
           ? won(item.krw)
           : item.gift
-            ? "🎁 선물"
+            ? T("🎁 선물")
             : item.premium
-              ? "곧 만나요"
+              ? T("곧 만나요")
               : `🐾 ${item.price}`;
     btn.addEventListener("click", () => chooseItem(item, mine));
     grid.appendChild(btn);
@@ -1245,15 +1249,15 @@ function chooseItem(item, mine) {
   if (!mine) {
     if (item.krw) return openBuy(`item:${item.id}`);
     if (item.gift) {
-      $("status").textContent = `${iconOf(item)} ${item.name}${josa(item.name, "은", "는")} 집중을 마친 뒤 쉬는 시간에 받을 수 있는 선물이에요`;
-      return flash(item.id, "쉬는 시간에 🎁");
+      $("status").textContent = T("{icon} {name} 집중을 마친 뒤 쉬는 시간에 받을 수 있는 선물이에요", { icon: iconOf(item), name: item.name + josa(item.name, "은", "는") });
+      return flash(item.id, T("쉬는 시간에 🎁"));
     }
     if (item.premium) {
-      $("status").textContent = `${iconOf(item)} ${item.name}${josa(item.name, "은", "는")} 특별 아이템이라 곧 만나요!`;
-      return flash(item.id, "곧 만나요");
+      $("status").textContent = T("{icon} {name} 특별 아이템이라 곧 만나요!", { icon: iconOf(item), name: item.name + josa(item.name, "은", "는") });
+      return flash(item.id, T("곧 만나요"));
     }
     if (coins < item.price) {
-      return flash(item.id, `🐾 ${item.price - coins}개 더`);
+      return flash(item.id, T("🐾 {n}개 더", { n: item.price - coins }));
     }
     coins -= item.price;
     owned = [...owned, item.id];
@@ -1271,7 +1275,7 @@ function chooseItem(item, mine) {
 // 상품과 가격은 서버(app/shop.py)가 정해요. 결제를 마치면 아이템이 계정에 남아요.
 let shop = null;
 let buying = null; // 지금 사려는 상품
-const won = (n) => `${n.toLocaleString()}원`;
+const won = (n) => T("{n}원", { n: n.toLocaleString() });
 // 배경색 아이템은 icon이 색 코드라서 글자로 보여줄 땐 🎨로 바꿔요.
 const iconOf = (item) => (item?.slot === "color" ? "🎨" : item?.icon || "");
 
@@ -1328,10 +1332,10 @@ function renderShopBanner() {
   box.innerHTML =
     '<div class="bundle-art"></div><div class="bundle-body"><p class="bundle-name"></p><p class="bundle-note"></p></div><button class="bundle-buy"></button>';
   box.querySelector(".bundle-art").innerHTML = Avatar.svg(previewOutfit(bundle.items));
-  box.querySelector(".bundle-name").textContent = `${bundle.icon} ${bundle.name}`;
-  box.querySelector(".bundle-note").textContent = bundle.note;
+  box.querySelector(".bundle-name").textContent = `${bundle.icon} ${T(bundle.name)}`;
+  box.querySelector(".bundle-note").textContent = T(bundle.note, bundle.note_vars);
   const btn = box.querySelector(".bundle-buy");
-  btn.textContent = mine ? "모두 가졌어요" : won(bundle.krw);
+  btn.textContent = mine ? T("모두 가졌어요") : won(bundle.krw);
   btn.disabled = mine;
   btn.addEventListener("click", () => openBuy(bundle.id));
 }
@@ -1352,7 +1356,7 @@ function previewOutfit(itemIds) {
 function openBuy(productId) {
   const product = shop?.products.find((p) => p.id === productId);
   if (!product) {
-    $("status").textContent = "상점을 불러오는 중이에요. 잠시 뒤에 다시 눌러 주세요.";
+    $("status").textContent = T("상점을 불러오는 중이에요. 잠시 뒤에 다시 눌러 주세요.");
     loadShop();
     return;
   }
@@ -1362,10 +1366,10 @@ function openBuy(productId) {
   const art = $("buy-art");
   art.style.setProperty("--av-color", color ? color.icon : ITEMS[outfit.color]?.icon || "#e2f5ea");
   art.innerHTML = Avatar.svg(previewOutfit(product.items));
-  $("buy-season").textContent = product.season_name ? `❄️ ${product.season_name}` : "";
-  $("buy-name").textContent = `${product.icon} ${product.name}`;
+  $("buy-season").textContent = product.season_name ? `❄️ ${T(product.season_name)}` : "";
+  $("buy-name").textContent = `${product.icon} ${T(product.name)}`;
   $("buy-note").textContent =
-    product.note || "한 번 사면 계속 입을 수 있어요. 휴대폰을 바꿔도 계정에 남아요.";
+    (product.note && T(product.note, product.note_vars)) || T("한 번 사면 계속 입을 수 있어요. 휴대폰을 바꿔도 계정에 남아요.");
   $("buy-items").textContent = product.items.length > 1 ? product.items.map((id) => iconOf(ITEMS[id])).join(" ") : "";
   $("buy-test").hidden = !shop.payments.test_mode;
   $("buy-error").hidden = true;
@@ -1373,7 +1377,7 @@ function openBuy(productId) {
   $("buy-login").hidden = loggedIn;
   $("buy-ok").hidden = !loggedIn;
   $("buy-ok").disabled = false;
-  $("buy-ok").textContent = `${won(product.krw)} 결제하기`;
+  $("buy-ok").textContent = T("{price} 결제하기", { price: won(product.krw) });
   if (!loggedIn) {
     const links = $("buy-login-links");
     links.innerHTML = "";
@@ -1382,8 +1386,8 @@ function openBuy(productId) {
       if (button) links.appendChild(button);
     }
     $("buy-login-text").textContent = me?.providers?.length
-      ? "산 아이템은 계정에 저장돼요. 먼저 로그인해 주세요."
-      : "로그인이 아직 준비되지 않아 지금은 살 수 없어요.";
+      ? T("산 아이템은 계정에 저장돼요. 먼저 로그인해 주세요.")
+      : T("로그인이 아직 준비되지 않아 지금은 살 수 없어요.");
   }
   openModal("buy-modal");
 }
@@ -1392,7 +1396,7 @@ async function confirmBuy() {
   if (!buying) return;
   const product = buying;
   $("buy-ok").disabled = true;
-  $("buy-ok").textContent = "결제하는 중...";
+  $("buy-ok").textContent = T("결제하는 중...");
   track(`buy-start/${product.id}`);
   try {
     const order = await postJSON("/api/shop/orders", { product_id: product.id });
@@ -1400,10 +1404,10 @@ async function confirmBuy() {
     const done = await postJSON(`/api/shop/orders/${order.order_id}/confirm`, { payment_key: "test" });
     setPaidOwned(done.owned);
   } catch (err) {
-    $("buy-error").textContent = err.status === 409 ? "이미 가지고 있어요." : err.message || "결제가 안 됐어요. 잠시 뒤에 다시 해 주세요.";
+    $("buy-error").textContent = err.status === 409 ? T("이미 가지고 있어요.") : err.message || T("결제가 안 됐어요. 잠시 뒤에 다시 해 주세요.");
     $("buy-error").hidden = false;
     $("buy-ok").disabled = false;
-    $("buy-ok").textContent = `${won(product.krw)} 결제하기`;
+    $("buy-ok").textContent = T("{price} 결제하기", { price: won(product.krw) });
     return;
   }
   track(`buy-done/${product.id}`);
@@ -1415,7 +1419,7 @@ async function confirmBuy() {
   renderCharacter();
   renderCloset();
   confetti([product.icon, "❄️", "✨"]);
-  $("status").textContent = `${product.name}${josa(product.name, "을", "를")} 갖게 됐어요. 고마워요!`;
+  $("status").textContent = T("{name} 갖게 됐어요. 고마워요!", { name: T(product.name) + josa(product.name, "을", "를") });
 }
 $("buy-ok").addEventListener("click", confirmBuy);
 
@@ -1438,13 +1442,13 @@ function renderGiftCard() {
   $("gift-art").textContent = "🎁";
   $("gift-wear").hidden = true;
   if (left <= 0) {
-    $("gift-title").textContent = "오늘의 선물은 다 받았어요";
-    $("gift-text").textContent = "내일 쉬는 시간에 또 만나요.";
+    $("gift-title").textContent = T("오늘의 선물은 다 받았어요");
+    $("gift-text").textContent = T("내일 쉬는 시간에 또 만나요.");
     $("gift-watch").hidden = true;
     return;
   }
-  $("gift-title").textContent = "쉬는 동안 선물 상자 열기";
-  $("gift-text").textContent = `짧은 광고를 보면 꾸미기 선물을 하나 받아요 · 오늘 ${left}번 남았어요`;
+  $("gift-title").textContent = T("쉬는 동안 선물 상자 열기");
+  $("gift-text").textContent = T("짧은 광고를 보면 꾸미기 선물을 하나 받아요 · 오늘 {n}번 남았어요", { n: left });
   $("gift-watch").hidden = false;
   $("gift-watch").disabled = false;
 }
@@ -1455,7 +1459,7 @@ async function watchGiftAd() {
   const watched = await Ads.showRewarded(shop.ads);
   if (!watched) {
     $("gift-watch").disabled = false;
-    $("gift-text").textContent = "끝까지 보면 선물을 받을 수 있어요. 언제든 다시 눌러요.";
+    $("gift-text").textContent = T("끝까지 보면 선물을 받을 수 있어요. 언제든 다시 눌러요.");
     return;
   }
   track("ad-done");
@@ -1474,23 +1478,23 @@ async function watchGiftAd() {
     } else {
       $("gift-art").innerHTML = Avatar.svg({ ...outfit, [item.slot]: item.id });
     }
-    $("gift-title").textContent = `${iconOf(item)} ${item.name}${josa(item.name, "을", "를")} 받았어요!`;
-    $("gift-text").textContent = "꾸미기에서 언제든 입을 수 있어요.";
+    $("gift-title").textContent = T("{icon} {name} 받았어요!", { icon: iconOf(item), name: item.name + josa(item.name, "을", "를") });
+    $("gift-text").textContent = T("꾸미기에서 언제든 입을 수 있어요.");
     $("gift-wear").hidden = false;
     $("gift-wear").onclick = () => {
       outfit = { ...outfit, [item.slot]: item.id };
       store.set("outfit", outfit);
       renderCharacter();
       $("gift-wear").hidden = true;
-      $("gift-text").textContent = "입었어요. 잘 어울려요!";
+      $("gift-text").textContent = T("입었어요. 잘 어울려요!");
     };
     confetti([iconOf(item), "🎁", "✨"]);
   } else {
     coins += CATALOG.gift_coins;
     store.set("coins", coins);
     renderCharacter();
-    $("gift-title").textContent = `🐾 발자국 코인 +${CATALOG.gift_coins}`;
-    $("gift-text").textContent = "선물 아이템을 모두 모아서 코인으로 드렸어요.";
+    $("gift-title").textContent = T("🐾 발자국 코인 +{n}", { n: CATALOG.gift_coins });
+    $("gift-text").textContent = T("선물 아이템을 모두 모아서 코인으로 드렸어요.");
     confetti(["🐾", "🎁", "✨"]);
   }
 }
@@ -1510,11 +1514,11 @@ async function showPlaceCard(place, end) {
   card.classList.add("loading");
   $("place-emoji").textContent = emoji;
   $("place-title").textContent = place.name;
-  $("place-text").textContent = "이곳의 이야기를 찾고 있어요...";
+  $("place-text").textContent = T("이곳의 이야기를 찾고 있어요...");
   const wide = riding() ? "&wide=true" : "";
   let info = null;
   // 지도에서 직접 찍은 곳("내가 고른 곳")은 이름이 없어서 찾지 않아요
-  if (place.name !== "내가 고른 곳") {
+  if (place.name !== T("내가 고른 곳")) {
     try {
       const q = `name=${encodeURIComponent(place.name)}&lat=${end[1]}&lon=${end[0]}${wide}`;
       info = (await api(`/api/place-info?${q}`)).info;
@@ -1525,7 +1529,7 @@ async function showPlaceCard(place, end) {
   card.classList.remove("loading");
   if (!info) {
     const about = place.address ? `${place.address} · ` : "";
-    $("place-text").textContent = `${about}아직 사진과 소개가 없는 곳이에요. 언젠가 진짜로 와 볼까요? 🌿`;
+    $("place-text").textContent = about + T("아직 사진과 소개가 없는 곳이에요. 언젠가 진짜로 와 볼까요? 🌿");
     return;
   }
   $("place-title").textContent = info.title;
@@ -1536,7 +1540,7 @@ async function showPlaceCard(place, end) {
     img.onload = () => (img.hidden = false);
     img.onerror = () => (img.hidden = true);
     img.src = info.image;
-    img.alt = `${info.title} 사진 (위키백과)`;
+    img.alt = T("{title} 사진 (위키백과)", { title: info.title });
   }
 }
 
@@ -1567,7 +1571,7 @@ const routeUrl = (origin, dest) =>
 // ready: 🎲 뽑기처럼 길을 미리 찾아 둔 경우 { origin, route }
 async function setJourney(name, address, dest, ready = null) {
   closeModal("dest-modal");
-  $("status").textContent = "가는 길을 찾는 중...";
+  $("status").textContent = T("가는 길을 찾는 중...");
   const origin = ready?.origin || (await getPosition());
   try {
     const route = ready?.route || (await api(routeUrl(origin, dest)));
@@ -1581,17 +1585,17 @@ async function setJourney(name, address, dest, ready = null) {
     setTimeout(() => {
       if (!streetMode) overview(); // 거리 시점이면 바로 캐릭터 뒤에서 출발해요
     }, 450);
-    const where = origin.fallback ? "서울시청에서 출발해요 (위치 권한이 없어요). " : "";
+    const where = origin.fallback ? T("서울시청에서 출발해요 (위치 권한이 없어요). ") : "";
     const needMin = Math.ceil(route.distance_m / speedPerMin());
     const sessions = Math.ceil(needMin / minutes);
     $("status").textContent =
       where +
       (sessions > 1
-        ? `걸어서 ${formatMinutes(needMin)}! ${formatMinutes(minutes)} 집중을 ${sessions.toLocaleString()}번 하면 도착해요`
-        : `걸어서 ${formatMinutes(needMin)}! 타이머를 ${formatMinutes(minutes)}으로 맞췄어요. 시작을 눌러요`) +
-      (route.mode === "straight" ? " (지도 위 직선으로 걸어가요)" : "");
+        ? T("걸어서 {need}! {m} 집중을 {n}번 하면 도착해요", { need: formatMinutes(needMin), m: formatMinutes(minutes), n: sessions.toLocaleString() })
+        : T("걸어서 {need}! 타이머를 {m}으로 맞췄어요. 시작을 눌러요", { need: formatMinutes(needMin), m: formatMinutes(minutes) })) +
+      (route.mode === "straight" ? T(" (지도 위 직선으로 걸어가요)") : "");
   } catch {
-    $("status").textContent = "가는 길을 찾지 못했어요. 잠시 후 다시 시도해 주세요.";
+    $("status").textContent = T("가는 길을 찾지 못했어요. 잠시 후 다시 시도해 주세요.");
   }
 }
 
@@ -1600,7 +1604,7 @@ async function searchPlaces(event) {
   const q = $("search-input").value.trim();
   const list = $("search-results");
   if (!q) return;
-  list.innerHTML = '<li class="muted small">찾는 중...</li>';
+  list.innerHTML = T('<li class="muted small">찾는 중...</li>');
   try {
     let results;
     try {
@@ -1608,7 +1612,7 @@ async function searchPlaces(event) {
     } catch {
       results = await searchFromPhone(q); // 서버 검색이 막히면 휴대폰에서 바로 찾아요
     }
-    list.innerHTML = results.length ? "" : '<li class="muted small">검색 결과가 없어요. 다른 이름으로 찾아볼까요?</li>';
+    list.innerHTML = results.length ? "" : T('<li class="muted small">검색 결과가 없어요. 다른 이름으로 찾아볼까요?</li>');
     for (const r of results) {
       const li = document.createElement("li");
       li.innerHTML = '<button type="button"><b></b><span class="addr"></span></button>';
@@ -1618,7 +1622,7 @@ async function searchPlaces(event) {
       list.appendChild(li);
     }
   } catch {
-    list.innerHTML = '<li class="muted small">검색에 실패했어요. 잠시 후 다시 시도해 주세요.</li>';
+    list.innerHTML = T('<li class="muted small">검색에 실패했어요. 잠시 후 다시 시도해 주세요.</li>');
   }
 }
 
@@ -1677,10 +1681,10 @@ function pickProgress(pick) {
   });
   if (pick.found) {
     $("pick-title").textContent = `${pick.found.name}!`;
-    $("pick-text").textContent = `${pick.found.kind} · ${formatDistance(pick.found.distance_m)} 거리예요. 가는 길을 그리고 있어요`;
+    $("pick-text").textContent = T("{kind} · {dist} 거리예요. 가는 길을 그리고 있어요", { kind: T(pick.found.kind), dist: formatDistance(pick.found.distance_m) });
   } else {
-    $("pick-title").textContent = "명소를 고르는 중이에요";
-    $("pick-text").textContent = `${pick.km}km 안의 볼거리를 살펴보고 있어요`;
+    $("pick-title").textContent = T("명소를 고르는 중이에요");
+    $("pick-text").textContent = T("{km}km 안의 볼거리를 살펴보고 있어요", { km: pick.km });
   }
 }
 function showPickLoading(pick) {
@@ -1718,7 +1722,7 @@ async function randomDestination() {
   } catch {
     if (showingPick !== pick) return;
     hidePickLoading();
-    $("status").textContent = "여행지를 고르지 못했어요. 잠시 후 다시 시도해 주세요.";
+    $("status").textContent = T("여행지를 고르지 못했어요. 잠시 후 다시 시도해 주세요.");
   } finally {
     setTimeout(prefetchAttraction, 1500); // 다음 뽑기도 미리 준비
   }
@@ -1730,7 +1734,7 @@ function startPicking() {
   setView("map", false);
   picking = true;
   const banner = $("banner");
-  banner.textContent = "지도를 눌러 목적지를 골라요";
+  banner.textContent = T("지도를 눌러 목적지를 골라요");
   banner.hidden = false;
   map.getCanvas().style.cursor = "crosshair";
 }
@@ -1739,7 +1743,7 @@ map.on("click", (e) => {
   picking = false;
   $("banner").hidden = true;
   map.getCanvas().style.cursor = "";
-  setJourney("내가 고른 곳", "", { lat: e.lngLat.lat, lon: e.lngLat.lng });
+  setJourney(T("내가 고른 곳"), "", { lat: e.lngLat.lat, lon: e.lngLat.lng });
 });
 
 // ---------- 타이머 ----------
@@ -1753,13 +1757,13 @@ function setMode(mode) {
   $("btn-start").hidden = mode !== "idle";
   $("btn-pause").hidden = mode === "idle";
   $("btn-stop").hidden = mode === "idle";
-  $("btn-pause").textContent = mode === "paused" ? "계속하기" : "일시정지";
+  $("btn-pause").textContent = mode === "paused" ? T("계속하기") : T("일시정지");
   $("map-timer").hidden = mode === "idle";
   renderMapStart();
   // 비행 중에는 비행기 아래로 구름이 흘러가요 (멈추면 구름도 멈춰요)
   document.body.classList.toggle("flying-now", mode === "running" && flying());
   $("map-pause").textContent = mode === "paused" ? "▶" : "⏸";
-  $("map-pause").setAttribute("aria-label", mode === "paused" ? "계속하기" : "일시정지");
+  $("map-pause").setAttribute("aria-label", mode === "paused" ? T("계속하기") : T("일시정지"));
   $("minute-chips").hidden = mode !== "idle";
   $("dest-chip").disabled = mode !== "idle";
   $("btn-dice").disabled = mode !== "idle";
@@ -1793,10 +1797,10 @@ function start() {
   };
   setPetStage(0);
   $("status").textContent = flying()
-    ? `✈️ ${journey.name}행 비행기가 이륙했어요! 안전벨트를 매 주세요`
+    ? T("✈️ {name}행 비행기가 이륙했어요! 안전벨트를 매 주세요", { name: journey.name })
     : riding()
-      ? `🚄 ${journey.name}행 열차가 출발했어요!`
-      : `${iga(character.name)} 출발했어요! ${character.line}`;
+      ? T("🚄 {name}행 열차가 출발했어요!", { name: journey.name })
+      : T("{who} 출발했어요! {line}", { who: iga(character.name), line: character.line });
   track("focus-start", { minutes, mode: travelMode });
   // 시작하면 바로 지도에서 캐릭터가 걸어가는 모습을 봐요 (타이머는 지도 위 카드에)
   setView("map");
@@ -1823,7 +1827,7 @@ function pause() {
   clearInterval(ticker);
   ticker = null; // 멈춘 동안 캐릭터도 제자리에 있도록
   setMode("paused");
-  $("status").textContent = `${iga(character.name)} 잠깐 쉬는 중이에요.`;
+  $("status").textContent = T("{who} 잠깐 쉬는 중이에요.", { who: iga(character.name) });
 }
 
 function stop() {
@@ -1835,7 +1839,7 @@ function stop() {
   drawJourney();
   resetClock();
   document.title = "Pomotrip";
-  $("status").textContent = "이번 걸음은 기록하지 않았어요. 다음엔 끝까지 가 봐요!";
+  $("status").textContent = T("이번 걸음은 기록하지 않았어요. 다음엔 끝까지 가 봐요!");
 }
 
 function resetClock() {
@@ -1869,7 +1873,7 @@ function tick() {
   $("map-clock").textContent = clock;
   $("clock-sub").textContent = riding()
     ? `${formatMinutes(Math.floor((d - session.startM) / speedPerMin()))} ${ride().noun}`
-    : `${formatDistance(d - session.startM)} 걸음`;
+    : T("{dist} 걸음", { dist: formatDistance(d - session.startM) });
   renderJourney(d);
   $("ring-fill").style.strokeDashoffset = RING * (1 - progress);
   document.title = `${clock} · Pomotrip`;
@@ -1904,31 +1908,31 @@ function finish() {
   store.set("coins", coins);
   renderCharacter();
   $("done-coins").hidden = earned <= 0;
-  $("done-coins").textContent = `🐾 발자국 코인 +${earned}`;
+  $("done-coins").textContent = T("🐾 발자국 코인 +{n}", { n: earned });
   const left = journey.route.distance_m - journey.walked_m;
   const end = path.coords[path.coords.length - 1];
   if (riding()) {
     $("done-emoji").textContent = arrived ? ride().arrive : ride().icon;
     $("done-title").textContent = arrived
-      ? `${journey.flag} ${journey.name} 도착!`
-      : `${formatMinutes(Math.round(walked / speedPerMin()))} ${ride().did}!`;
+      ? `${journey.flag} ${T("{name} 도착!", { name: journey.name })}`
+      : T(flying() ? "{time} 날았어요!" : "{time} 달렸어요!", { time: formatMinutes(Math.round(walked / speedPerMin())) });
     $("done-text").textContent = arrived
       ? flying()
-        ? `${FLIGHTS.origin.name}에서 ${formatMinutes(journey.flight_min)}을 날아 ${journey.country}에 왔어요. 즐거운 여행!`
-        : `${TRAINS.origin.name}에서 ${journey.line} 타고 ${formatMinutes(journey.flight_min)} 달려 ${journey.name}에 왔어요. 즐거운 여행!`
-      : `${journey.name}까지 ${formatMinutes(Math.ceil(left / speedPerMin()))} 남았어요. 쉬고 나서 이어서 ${ride().verb}.`;
+        ? T("{origin}에서 {time}을 날아 {country}에 왔어요. 즐거운 여행!", { origin: FLIGHTS.origin.name, time: formatMinutes(journey.flight_min), country: journey.country })
+        : T("{origin}에서 {line} 타고 {time} 달려 {name}에 왔어요. 즐거운 여행!", { origin: TRAINS.origin.name, line: journey.line, time: formatMinutes(journey.flight_min), name: journey.name })
+      : T(flying() ? "{name}까지 {time} 남았어요. 쉬고 나서 이어서 날아요." : "{name}까지 {time} 남았어요. 쉬고 나서 이어서 달려요.", { name: journey.name, time: formatMinutes(Math.ceil(left / speedPerMin())) });
   } else {
     if (arrived) $("done-emoji").textContent = "🏁";
     else Pets.paint($("done-emoji"), character, 2);
-    $("done-title").textContent = arrived ? `${journey.name} 도착!` : `${formatDistance(walked)} 걸었어요!`;
+    $("done-title").textContent = arrived ? T("{name} 도착!", { name: journey.name }) : T("{dist} 걸었어요!", { dist: formatDistance(walked) });
     $("done-text").textContent = arrived
-      ? `${wagwa(character.name)} 함께 ${formatDistance(journey.route.distance_m)}를 걸어왔어요. 정말 수고했어요.`
-      : `${journey.name}까지 ${formatDistance(left)} 남았어요. 쉬고 나서 이어 걸어요.`;
+      ? T("{who} 함께 {dist}를 걸어왔어요. 정말 수고했어요.", { who: wagwa(character.name), dist: formatDistance(journey.route.distance_m) })
+      : T("{name}까지 {dist} 남았어요. 쉬고 나서 이어 걸어요.", { name: journey.name, dist: formatDistance(left) });
   }
   showPlaceCard(arrived ? journey : null, end);
   renderGiftCard();
 
-  document.title = arrived ? "🏁 도착! · Pomotrip" : "☕ 쉬는 시간 · Pomotrip";
+  document.title = arrived ? T("🏁 도착! · Pomotrip") : T("☕ 쉬는 시간 · Pomotrip");
   if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
   if (riding() && arrived) {
     lastFollow = Date.now() + 6000;
@@ -1944,7 +1948,7 @@ function finish() {
   drawJourney();
   resetClock();
   renderToday();
-  $("status").textContent = arrived ? "새 목적지를 정해 볼까요?" : "수고했어요! 이제 쉬는 시간이에요.";
+  $("status").textContent = arrived ? T("새 목적지를 정해 볼까요?") : T("수고했어요! 이제 쉬는 시간이에요.");
 }
 
 // ---------- 축하 효과 ----------
@@ -2052,7 +2056,7 @@ function renderSettings() {
 
   const labels = $("label-options");
   labels.innerHTML = "";
-  for (const [id, name] of [["simple", "명소만"], ["all", "모두 보기"]]) {
+  for (const [id, name] of [["simple", T("명소만")], ["all", T("모두 보기")]]) {
     const btn = document.createElement("button");
     btn.className = `chip${labelMode === id ? " active" : ""}`;
     btn.textContent = name;
@@ -2070,9 +2074,9 @@ function renderSettings() {
 
 // ---------- 버튼 연결 ----------
 $("btn-start").addEventListener("click", start);
-$("btn-pause").addEventListener("click", () => ($("btn-pause").textContent === "일시정지" ? pause() : resume()));
+$("btn-pause").addEventListener("click", () => ($("btn-pause").textContent === T("일시정지") ? pause() : resume()));
 $("btn-stop").addEventListener("click", stop);
-$("map-pause").addEventListener("click", () => (session && $("btn-pause").textContent === "일시정지" ? pause() : session && resume()));
+$("map-pause").addEventListener("click", () => (session && $("btn-pause").textContent === T("일시정지") ? pause() : session && resume()));
 $("dest-chip").addEventListener("click", openDestPicker);
 // ☰ 왼쪽 메뉴: 계정·후원·꾸미기·소리·지도 설정이 모여 있어요
 $("btn-menu").addEventListener("click", () => {
@@ -2098,6 +2102,50 @@ for (const item of document.querySelectorAll("[data-menu]")) {
 addEventListener("keydown", (e) => {
   if (e.key !== "Escape") return;
   for (const id of ["support-modal", "menu-drawer"]) if (!$(id).hidden) return closeModal(id);
+});
+
+// ---------- 첫 화면 아래 소개 ----------
+document.querySelector(".about-hint")?.addEventListener("click", (e) => {
+  e.preventDefault();
+  $("about").scrollIntoView({ behavior: "smooth" });
+});
+document.querySelector(".about-top")?.addEventListener("click", (e) => {
+  e.preventDefault();
+  document.querySelector(".hero").scrollTo({ top: 0, behavior: "smooth" });
+});
+
+// ---------- ⌨️ 키보드 단축키 (컴퓨터에서) ----------
+// Space 시작·일시정지 · M 소리 켜기/끄기 · F 전체 화면
+function toggleFullscreen() {
+  try {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else document.documentElement.requestFullscreen?.();
+  } catch {}
+}
+function toggleSoundKey() {
+  if (Sound.playing()) Sound.stop();
+  else if (soundId) Sound.play(soundId);
+  else return $("sound-btn").click(); // 고른 소리가 없으면 소리 고르기 창을 열어요
+  renderSound();
+  $("status").textContent = Sound.playing() ? T("🎧 소리를 켰어요") : T("🔇 소리를 껐어요");
+}
+addEventListener("keydown", (e) => {
+  if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+  if (e.target.closest?.("input, textarea, select, [contenteditable]")) return;
+  // 창(모달)이 열려 있으면 그 창을 쓰는 중이라 단축키를 쉬어요
+  if (document.querySelector(".modal:not([hidden])")) return;
+  const key = e.key.toLowerCase();
+  if (e.code === "Space" || key === " ") {
+    // 버튼에 초점이 있으면 Space가 그 버튼을 눌러요 → 두 번 눌리지 않게 막아요
+    e.preventDefault();
+    if (!running()) start();
+    else if (ticker) pause();
+    else resume();
+  } else if (key === "m" || e.code === "KeyM") {
+    toggleSoundKey();
+  } else if (key === "f" || e.code === "KeyF") {
+    toggleFullscreen();
+  }
 });
 function openCloset() {
   renderSettings();
@@ -2127,7 +2175,7 @@ function setTab(tab) {
   if (tab === "closet") return openCloset();
   if (tab === "focus") return setView("focus");
   if ((tab === "street" || tab === "map") && !journey) {
-    $("status").textContent = "먼저 목적지를 정해 주세요";
+    $("status").textContent = T("먼저 목적지를 정해 주세요");
     return openDestPicker();
   }
   if (tab === "street" && riding()) {
@@ -2158,10 +2206,10 @@ function renderMinuteChips() {
     c.classList.toggle("active", Number(c.dataset.min) === minutes);
   }
   $("chip-custom").classList.toggle("active", custom);
-  $("chip-custom").textContent = custom ? `${minutes}분 ✎` : "직접 ✎";
+  $("chip-custom").textContent = custom ? T("{m}분 ✎", { m: minutes }) : T("직접 ✎");
 }
 
-const formatMinutes = (m) => (m >= 60 ? `${Math.floor(m / 60)}시간${m % 60 ? ` ${m % 60}분` : ""}` : `${m}분`);
+const formatMinutes = (m) => (m >= 60 ? (m % 60 ? T("{h}시간 {m}분", { h: Math.floor(m / 60), m: m % 60 }) : T("{h}시간", { h: m / 60 })) : T("{m}분", { m }));
 
 let draftMinutes = minutes;
 function renderTimePicker() {
@@ -2169,8 +2217,8 @@ function renderTimePicker() {
   $("time-range").value = draftMinutes;
   const meters = (WALK_KMH * 1000 * draftMinutes) / 60;
   $("time-hint").textContent = riding()
-    ? `${formatMinutes(draftMinutes)} 동안 ${formatMinutes(draftMinutes)}만큼 ${ride().verb}`
-    : `${formatMinutes(draftMinutes)} 동안 약 ${formatDistance(meters)} 걸어요`;
+    ? T(flying() ? "{time} 동안 {time}만큼 날아요" : "{time} 동안 {time}만큼 달려요", { time: formatMinutes(draftMinutes) })
+    : T("{time} 동안 약 {dist} 걸어요", { time: formatMinutes(draftMinutes), dist: formatDistance(meters) });
   for (const c of document.querySelectorAll("#time-presets .chip")) {
     c.classList.toggle("active", Number(c.dataset.min) === draftMinutes);
   }
@@ -2208,13 +2256,13 @@ for (const chip of document.querySelectorAll("#time-presets .chip")) {
 $("time-ok").addEventListener("click", () => {
   setMinutes(draftMinutes);
   closeModal("time-modal");
-  $("status").textContent = `${formatMinutes(minutes)} 집중으로 정했어요`;
+  $("status").textContent = T("{time} 집중으로 정했어요", { time: formatMinutes(minutes) });
 });
 
 // ---------- 로그인과 서버 저장 ----------
 const PROVIDERS = {
-  local: { label: "아이디로 로그인 · 회원가입", icon: "🍅" },
-  google: { label: "Google로 시작하기", icon: "🔵" },
+  local: { label: T("아이디로 로그인 · 회원가입"), icon: "🍅" },
+  google: { label: T("Google로 시작하기"), icon: "🔵" },
 };
 
 // 로그인 버튼 하나 만들기: 아이디 로그인은 창을 열고, 구글은 구글 화면으로 가요.
@@ -2248,7 +2296,7 @@ function fillSelect(select, values, placeholder) {
   for (const v of values) {
     const opt = document.createElement("option");
     opt.value = v;
-    opt.textContent = v;
+    opt.textContent = T(v); // 서버에는 원래 값(한국어)을 그대로 보내요
     select.appendChild(opt);
   }
 }
@@ -2256,9 +2304,9 @@ function fillSelect(select, values, placeholder) {
 async function loadSignupOptions() {
   if (signupOptions) return;
   signupOptions = await api("/api/signup-options");
-  fillSelect($("auth-gender"), signupOptions.genders, "골라 주세요");
-  fillSelect($("auth-age"), signupOptions.age_groups, "골라 주세요");
-  fillSelect($("auth-job"), signupOptions.jobs, "골라 주세요");
+  fillSelect($("auth-gender"), signupOptions.genders, T("골라 주세요"));
+  fillSelect($("auth-age"), signupOptions.age_groups, T("골라 주세요"));
+  fillSelect($("auth-job"), signupOptions.jobs, T("골라 주세요"));
 }
 
 function setAuthMode(mode) {
@@ -2267,7 +2315,7 @@ function setAuthMode(mode) {
   $("auth-tab-signin").classList.toggle("active", !signup);
   $("auth-tab-signup").classList.toggle("active", signup);
   $("auth-signup-fields").hidden = !signup;
-  $("auth-submit").textContent = signup ? "가입하고 시작하기" : "로그인";
+  $("auth-submit").textContent = signup ? T("가입하고 시작하기") : T("로그인");
   $("auth-password").autocomplete = signup ? "new-password" : "current-password";
   $("auth-error").hidden = true;
   if (signup) loadSignupOptions().catch(() => {});
@@ -2292,7 +2340,7 @@ $("auth-form").addEventListener("submit", async (e) => {
     error.hidden = false;
   };
   const body = { username: $("auth-username").value.trim(), password: $("auth-password").value };
-  if (!body.username || !body.password) return showError("아이디와 비밀번호를 적어 주세요.");
+  if (!body.username || !body.password) return showError(T("아이디와 비밀번호를 적어 주세요."));
   if (authMode === "signup") {
     Object.assign(body, {
       name: $("auth-name").value.trim(),
@@ -2300,8 +2348,8 @@ $("auth-form").addEventListener("submit", async (e) => {
       age_group: $("auth-age").value,
       job: $("auth-job").value,
     });
-    if (!body.name) return showError("이름을 적어 주세요.");
-    if (!body.gender || !body.age_group || !body.job) return showError("성별, 나이대, 직업을 골라 주세요.");
+    if (!body.name) return showError(T("이름을 적어 주세요."));
+    if (!body.gender || !body.age_group || !body.job) return showError(T("성별, 나이대, 직업을 골라 주세요."));
   }
   const button = $("auth-submit");
   button.disabled = true;
@@ -2313,14 +2361,14 @@ $("auth-form").addEventListener("submit", async (e) => {
     });
     if (!res.ok) {
       const data = await res.json().catch(() => ({}));
-      const detail = typeof data.detail === "string" ? data.detail : "입력한 내용을 다시 확인해 주세요.";
+      const detail = typeof data.detail === "string" ? data.detail : T("입력한 내용을 다시 확인해 주세요.");
       showError(detail);
       return;
     }
     // 구글 로그인과 같은 길로: 다시 열면서 이 기기 기록을 계정과 맞춰요.
     location.href = "/?login=1";
   } catch {
-    showError("인터넷 연결을 확인하고 다시 시도해 주세요.");
+    showError(T("인터넷 연결을 확인하고 다시 시도해 주세요."));
   } finally {
     button.disabled = false;
   }
@@ -2403,8 +2451,8 @@ function renderAccount() {
   if (me.user) {
     const row = document.createElement("div");
     row.className = "account-row";
-    row.innerHTML = '<div><p class="account-name"></p><p class="muted small">기록이 계정에 저장되고 있어요</p></div><button class="pill">로그아웃</button>';
-    row.querySelector(".account-name").textContent = `${me.user.nickname || "걷는 친구"}님`;
+    row.innerHTML = T('<div><p class="account-name"></p><p class="muted small">기록이 계정에 저장되고 있어요</p></div><button class="pill">로그아웃</button>');
+    row.querySelector(".account-name").textContent = T("{name}님", { name: me.user.nickname || T("걷는 친구") });
     row.querySelector("button").addEventListener("click", async () => {
       if (syncTimer) {
         clearTimeout(syncTimer);
@@ -2419,21 +2467,21 @@ function renderAccount() {
     // 계정 삭제: 실수로 누르지 않게 두 번 눌러야 지워져요.
     const del = document.createElement("button");
     del.className = "text-btn small danger";
-    del.textContent = "계정 삭제";
+    del.textContent = T("계정 삭제");
     let armed = false;
     del.addEventListener("click", async () => {
       if (!armed) {
         armed = true;
-        del.textContent = "한 번 더 누르면 계정과 서버 기록이 모두 지워져요";
+        del.textContent = T("한 번 더 누르면 계정과 서버 기록이 모두 지워져요");
         setTimeout(() => {
           armed = false;
-          del.textContent = "계정 삭제";
+          del.textContent = T("계정 삭제");
         }, 5000);
         return;
       }
       const res = await fetch("/api/me", { method: "DELETE" });
       if (!res.ok) {
-        del.textContent = "삭제하지 못했어요. 다시 시도해 주세요.";
+        del.textContent = T("삭제하지 못했어요. 다시 시도해 주세요.");
         return;
       }
       clearAccountData();
@@ -2444,13 +2492,13 @@ function renderAccount() {
   }
   const intro = document.createElement("p");
   intro.className = "small";
-  intro.innerHTML = "<b>로그인하면</b> 휴대폰을 바꿔도 여정과 기록이 이어져요";
+  intro.innerHTML = T("<b>로그인하면</b> 휴대폰을 바꿔도 여정과 기록이 이어져요");
   box.appendChild(intro);
   if (me.persistent === false) {
     // 서버에 데이터베이스(DATABASE_URL)가 없으면 서버가 다시 켜질 때마다 계정이 사라져 로그인이 풀려요
     const warn = document.createElement("p");
     warn.className = "muted small";
-    warn.textContent = "⚠️ 서버에 데이터베이스가 연결되지 않아, 서버가 다시 켜지면 로그인이 풀려요 (Render의 DATABASE_URL 확인)";
+    warn.textContent = T("⚠️ 서버에 데이터베이스가 연결되지 않아, 서버가 다시 켜지면 로그인이 풀려요 (Render의 DATABASE_URL 확인)");
     box.appendChild(warn);
   }
   for (const id of me.providers) {
@@ -2475,7 +2523,7 @@ async function initAccount() {
   renderAccount();
   if (!me.user) {
     // 방금 로그인하고 돌아왔는데 서버가 모른다면: 쿠키가 저장되지 않은 거예요 (홈 화면 앱/브라우저가 다를 때 등)
-    if (loginResult === "1") $("status").textContent = "로그인이 저장되지 않았어요. 앱 대신 브라우저에서 다시 시도해 주세요.";
+    if (loginResult === "1") $("status").textContent = T("로그인이 저장되지 않았어요. 앱 대신 브라우저에서 다시 시도해 주세요.");
     return;
   }
   if (store.get("owner", null) !== me.user.id) {
@@ -2497,15 +2545,15 @@ async function initAccount() {
     return;
   }
   if (!me.state) syncNow(); // 새 회원: 빈 기록(0코인)으로 계정을 시작해요
-  $("status").textContent = `${me.user.nickname || "걷는 친구"}님, 오늘도 같이 걸어요`;
+  $("status").textContent = T("{name}님, 오늘도 같이 걸어요", { name: me.user.nickname || T("걷는 친구") });
 }
 
 // ---------- 낮·밤과 날씨 (한국 시간 기준) ----------
 const PHASES = {
-  dawn: { name: "새벽", sky: "#f7c9d4", horizon: "#ffe3c4", fog: "#fbe6dc" },
-  day: { name: "낮", sky: "#bfe3ff", horizon: "#fff1e2", fog: "#fff6ec" },
-  dusk: { name: "노을", sky: "#f29f8f", horizon: "#ffd29a", fog: "#f7d9c4" },
-  night: { name: "밤", sky: "#1d2550", horizon: "#46507e", fog: "#2a3158" },
+  dawn: { name: T("새벽"), sky: "#f7c9d4", horizon: "#ffe3c4", fog: "#fbe6dc" },
+  day: { name: T("낮"), sky: "#bfe3ff", horizon: "#fff1e2", fog: "#fff6ec" },
+  dusk: { name: T("노을"), sky: "#f29f8f", horizon: "#ffd29a", fog: "#f7d9c4" },
+  night: { name: T("밤"), sky: "#1d2550", horizon: "#46507e", fog: "#2a3158" },
 };
 let phase = "day";
 let weatherNow = null;
@@ -2579,7 +2627,7 @@ async function loadWeather() {
     weatherNow = await api(`/api/weather?lat=${pos.lat}&lon=${pos.lon}`);
     const chip = $("weather-chip");
     chip.textContent = `${weatherNow.emoji} ${weatherNow.temp}°`;
-    chip.setAttribute("aria-label", `지금 날씨 ${weatherNow.label} ${weatherNow.temp}도`);
+    chip.setAttribute("aria-label", T("지금 날씨 {label} {temp}도", { label: T(weatherNow.label), temp: weatherNow.temp }));
     chip.hidden = false;
   } catch {
     weatherNow = null; // 날씨를 못 받아도 낮·밤은 그대로 보여요
@@ -2590,14 +2638,14 @@ async function loadWeather() {
 $("weather-chip").addEventListener("click", () => {
   if (!weatherNow) return;
   const tips = {
-    clear: "산책하기 좋은 날이에요",
-    cloudy: "선선하게 걷기 좋아요",
-    fog: "안개가 꼈어요. 천천히 걸어요",
-    rain: "비가 와요. 오늘은 지도 속에서 걸어요",
-    snow: "눈이 와요! 미끄러우니 조심해요",
-    storm: "천둥번개가 쳐요. 실내에서 집중해요",
+    clear: T("산책하기 좋은 날이에요"),
+    cloudy: T("선선하게 걷기 좋아요"),
+    fog: T("안개가 꼈어요. 천천히 걸어요"),
+    rain: T("비가 와요. 오늘은 지도 속에서 걸어요"),
+    snow: T("눈이 와요! 미끄러우니 조심해요"),
+    storm: T("천둥번개가 쳐요. 실내에서 집중해요"),
   };
-  $("status").textContent = `지금 ${weatherNow.label} ${weatherNow.temp}° · ${PHASES[phase].name} · ${tips[weatherNow.kind]}`;
+  $("status").textContent = T("지금 {label} {temp}°", { label: T(weatherNow.label), temp: weatherNow.temp }) + ` · ${PHASES[phase].name} · ${tips[weatherNow.kind]}`;
 });
 
 // 비·눈 내리는 효과 (가볍게, 움직임 줄이기 설정이면 꺼요)
@@ -2670,7 +2718,7 @@ const loginResult = new URLSearchParams(location.search).get("login");
 const loginWhy = new URLSearchParams(location.search).get("why");
 initAccount().then(() => {
   if (loginResult === "fail") {
-    $("status").textContent = `로그인에 실패했어요. 다시 시도해 주세요.${loginWhy ? ` (이유: ${loginWhy})` : ""}`;
+    $("status").textContent = T("로그인에 실패했어요. 다시 시도해 주세요.") + (loginWhy ? T(" (이유: {why})", { why: loginWhy }) : "");
   }
   loadShop();
 });
@@ -2711,8 +2759,8 @@ renderToday();
 setMode("idle");
 if (journey) {
   map.once("load", () => focusWalker(false));
-  $("status").textContent = `${journey.name}까지 이어서 ${riding() ? ride().verb : "걸어요"}`;
+  $("status").textContent = keepGoingText();
 } else {
-  $("status").textContent = "목적지를 정하고 집중을 시작해요";
+  $("status").textContent = T("목적지를 정하고 집중을 시작해요");
   getPosition().then((p) => map.jumpTo({ center: [p.lon, p.lat] }));
 }

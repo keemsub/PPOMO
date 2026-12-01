@@ -39,7 +39,8 @@ class Product:
     krw: int
     items: tuple[str, ...]  # 사면 갖게 되는 아이템들
     season: str = ""
-    note: str = ""  # 상품 설명 한 줄
+    note: str = ""  # 상품 설명 한 줄 ({n} 같은 칸은 note_vars 값으로 채워요)
+    note_vars: tuple[tuple[str, str], ...] = ()
 
 
 def _build_products() -> list[Product]:
@@ -62,7 +63,8 @@ def _build_products() -> list[Product]:
                 2900,
                 winter,
                 "winter",
-                f"{len(winter)}개 모두 · 따로 사면 {full:,}원",
+                "{n}개 모두 · 따로 사면 {full}원",
+                (("n", str(len(winter))), ("full", f"{full:,}")),
             ),
         )
     return products
@@ -119,6 +121,7 @@ def _product_json(p: Product) -> dict:
     data = asdict(p)
     data["items"] = list(p.items)
     data["season_name"] = SEASON_NAMES.get(p.season, "")
+    data["note_vars"] = dict(p.note_vars)
     return data
 
 

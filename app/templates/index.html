@@ -1,20 +1,27 @@
 <!doctype html>
-<html lang="ko">
+<html lang="{{ lang }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta id="theme-color" name="theme-color" content="#fff6ec">
-  <title>Pomotrip 뽀모트립 · 집중하며 떠나는 지도 여행</title>
+  {% set page_title = _("Pomotrip 뽀모트립 · 무료 뽀모도로 집중 타이머, 걸으며 떠나는 지도 여행") %}
+  {% set page_url = site_url ~ ("/en" if lang == "en" else "/") %}
+  <title>{{ page_title }}</title>
   <!-- 검색엔진과 카카오톡·인스타 링크 미리보기 카드 -->
-  {% set desc = "집중한 시간만큼 내 캐릭터가 지도 위를 걸어가는 귀여운 뽀모도로 타이머. 걷기, 비행기, 기차 모드로 실제 장소까지 여행해요." %}
+  {% set desc = _("집중한 시간만큼 새록이와 내 캐릭터가 지도 위를 걸어가는 무료 뽀모도로 타이머. 공부·업무에 집중하는 동안 걷기, 비행기, 기차로 실제 장소까지 여행해요. 설치 없이 바로 시작해요.") %}
   <meta name="description" content="{{ desc }}">
-  <link rel="canonical" href="{{ site_url }}/">
+  <link rel="canonical" href="{{ page_url }}">
+  <!-- 같은 화면의 다른 말 버전 (검색엔진이 나라별로 알맞은 주소를 보여 줘요) -->
+  <link rel="alternate" hreflang="ko" href="{{ site_url }}/">
+  <link rel="alternate" hreflang="en" href="{{ site_url }}/en">
+  <link rel="alternate" hreflang="x-default" href="{{ site_url }}/en">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Pomotrip">
-  <meta property="og:locale" content="ko_KR">
-  <meta property="og:title" content="Pomotrip 뽀모트립 · 집중하며 떠나는 지도 여행">
+  <meta property="og:locale" content="{{ 'en_US' if lang == 'en' else 'ko_KR' }}">
+  <meta property="og:locale:alternate" content="{{ 'ko_KR' if lang == 'en' else 'en_US' }}">
+  <meta property="og:title" content="{{ page_title }}">
   <meta property="og:description" content="{{ desc }}">
-  <meta property="og:url" content="{{ site_url }}/">
+  <meta property="og:url" content="{{ page_url }}">
   <meta property="og:image" content="{{ site_url }}/static/store/feature-graphic.png">
   <meta property="og:image:width" content="1024">
   <meta property="og:image:height" content="500">
@@ -55,13 +62,13 @@
   <canvas id="weather-fx" aria-hidden="true"></canvas>
 
   <header class="topbar">
-    <button id="btn-menu" class="icon-btn menu-btn" aria-label="메뉴 열기" aria-controls="menu-drawer" aria-expanded="false">
+    <button id="btn-menu" class="icon-btn menu-btn" aria-label="{{ _("메뉴 열기") }}" aria-controls="menu-drawer" aria-expanded="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
     </button>
     <div class="top-actions">
       <button id="weather-chip" class="weather-chip" hidden></button>
-      <button id="btn-coins" class="coin-pill" aria-label="꾸미기 (발자국 코인)">
-        <span class="coin-pill-icon" aria-hidden="true">👕</span><span class="coin-pill-label">꾸미기</span>
+      <button id="btn-coins" class="coin-pill" aria-label="{{ _("꾸미기 (발자국 코인)") }}">
+        <span class="coin-pill-icon" aria-hidden="true">👕</span><span class="coin-pill-label">{{ _("꾸미기") }}</span>
         <span class="coin-pill-coins">🐾 <span id="coin-count">0</span></span>
       </button>
     </div>
@@ -71,61 +78,65 @@
 
   <!-- 첫 화면: 캐릭터, 큰 타이머, 시작 버튼 -->
   <main class="hero">
-    <div id="mode-switch" class="mode-cards" role="radiogroup" aria-label="어떻게 갈까요">
-      <button class="mode-card" data-mode="walk" role="radio">
-        <span class="mode-icon">🚶</span>
-        <span class="mode-text"><b>걷기 모드</b><small>동네를 걸어서</small></span>
-      </button>
-      <button class="mode-card" data-mode="fly" role="radio">
-        <span class="mode-icon">✈️</span>
-        <span class="mode-text"><b>여행 모드</b><small>비행기로 해외</small></span>
-      </button>
-      <button class="mode-card" data-mode="train" role="radio">
-        <span class="mode-icon">🚄</span>
-        <span class="mode-text"><b>기차 모드</b><small>KTX로 전국</small></span>
-      </button>
-    </div>
-    <div class="dest-row">
-      <button id="dest-chip" class="dest-chip">
-        <span id="dest-flag" class="dest-flag">🏁</span>
-        <span id="dest-name">목적지를 정해 주세요</span>
-        <span id="dest-pct" class="dest-pct"></span>
-      </button>
-      <button id="btn-dice" class="dice-btn" aria-label="랜덤 목적지">🎲<span>랜덤</span></button>
-    </div>
+    <div class="hero-main">
+      <div id="mode-switch" class="mode-cards" role="radiogroup" aria-label="{{ _("어떻게 갈까요") }}">
+        <button class="mode-card" data-mode="walk" role="radio">
+          <span class="mode-icon">🚶</span>
+          <span class="mode-text"><b>{{ _("걷기 모드") }}</b><small>{{ _("동네를 걸어서") }}</small></span>
+        </button>
+        <button class="mode-card" data-mode="fly" role="radio">
+          <span class="mode-icon">✈️</span>
+          <span class="mode-text"><b>{{ _("여행 모드") }}</b><small>{{ _("비행기로 해외") }}</small></span>
+        </button>
+        <button class="mode-card" data-mode="train" role="radio">
+          <span class="mode-icon">🚄</span>
+          <span class="mode-text"><b>{{ _("기차 모드") }}</b><small>{{ _("KTX로 전국") }}</small></span>
+        </button>
+      </div>
+      <div class="dest-row">
+        <button id="dest-chip" class="dest-chip">
+          <span id="dest-flag" class="dest-flag">🏁</span>
+          <span id="dest-name">{{ _("목적지를 정해 주세요") }}</span>
+          <span id="dest-pct" class="dest-pct"></span>
+        </button>
+        <button id="btn-dice" class="dice-btn" aria-label="{{ _("랜덤 목적지") }}">🎲<span>{{ _("랜덤") }}</span></button>
+      </div>
 
-    <div class="ring">
-      <svg viewBox="0 0 200 200" aria-hidden="true">
-        <circle class="ring-track" cx="100" cy="100" r="92"></circle>
-        <circle id="ring-fill" class="ring-fill" cx="100" cy="100" r="92"></circle>
-      </svg>
-      <div id="hero-avatar" class="avatar"></div>
-    </div>
+      <div class="ring">
+        <svg viewBox="0 0 200 200" aria-hidden="true">
+          <circle class="ring-track" cx="100" cy="100" r="92"></circle>
+          <circle id="ring-fill" class="ring-fill" cx="100" cy="100" r="92"></circle>
+        </svg>
+        <div id="hero-avatar" class="avatar"></div>
+      </div>
 
-    <div class="clock-row">
-      <button id="clock-btn" class="clock-btn" aria-label="집중 시간 바꾸기">
-        <span id="clock" class="clock">25:00</span>
-        <span class="clock-edit" aria-hidden="true">✎</span>
-      </button>
-      <button id="sound-btn" class="sound-btn" aria-label="배경 소리">
-        <span id="sound-icon">🎧</span><small id="sound-label">소리</small>
-      </button>
-    </div>
-    <p id="clock-sub" class="clock-sub">집중 준비</p>
+      <div class="clock-row">
+        <button id="clock-btn" class="clock-btn" aria-label="{{ _("집중 시간 바꾸기") }}">
+          <span id="clock" class="clock">25:00</span>
+          <span class="clock-edit" aria-hidden="true">✎</span>
+        </button>
+        <button id="sound-btn" class="sound-btn" aria-label="{{ _("배경 소리") }}">
+          <span id="sound-icon">🎧</span><small id="sound-label">{{ _("소리") }}</small>
+        </button>
+      </div>
+      <p id="clock-sub" class="clock-sub">{{ _("집중 준비") }}</p>
 
-    <div id="minute-chips" class="segmented" role="radiogroup" aria-label="집중 시간">
-      <button class="chip active" data-min="25">25분</button>
-      <button class="chip" data-min="50">50분</button>
-      <button id="chip-custom" class="chip" aria-label="집중 시간 직접 정하기">직접 ✎</button>
-    </div>
+      <div id="minute-chips" class="segmented" role="radiogroup" aria-label="{{ _("집중 시간") }}">
+        <button class="chip active" data-min="25">{{ _("25분") }}</button>
+        <button class="chip" data-min="50">{{ _("50분") }}</button>
+        <button id="chip-custom" class="chip" aria-label="{{ _("집중 시간 직접 정하기") }}">{{ _("직접 ✎") }}</button>
+      </div>
 
-    <div class="actions">
-      <button id="btn-start" class="cta">집중 시작</button>
-      <button id="btn-pause" class="cta soft" hidden>일시정지</button>
-      <button id="btn-stop" class="text-btn" hidden>그만두기</button>
-    </div>
+      <div class="actions">
+        <button id="btn-start" class="cta">{{ _("집중 시작") }}</button>
+        <button id="btn-pause" class="cta soft" hidden>{{ _("일시정지") }}</button>
+        <button id="btn-stop" class="text-btn" hidden>{{ _("그만두기") }}</button>
+      </div>
 
-    <p id="status" class="status"></p>
+      <p id="status" class="status"></p>
+      <a class="about-hint" href="#about">{{ _("뽀모트립이 처음이에요?") }} <span aria-hidden="true">⌄</span></a>
+    </div>
+    {% include "_about.html" %}
   </main>
 
   <!-- 지도 크게 보기 -->
@@ -133,27 +144,27 @@
     <div class="map-card-head">
       <div class="journey-info">
         <p id="journey-mode" class="eyebrow"></p>
-        <p class="journey-title"><span id="journey-flag">🏁</span> <span id="journey-name">목적지 없음</span></p>
+        <p class="journey-title"><span id="journey-flag">🏁</span> <span id="journey-name">{{ _("목적지 없음") }}</span></p>
       </div>
       <div id="map-timer" class="map-timer" hidden>
         <span id="map-clock" class="map-clock">25:00</span>
-        <button id="map-pause" class="round-btn small-round" aria-label="일시정지">⏸</button>
+        <button id="map-pause" class="round-btn small-round" aria-label="{{ _("일시정지") }}">⏸</button>
       </div>
     </div>
     <div class="progress"><div id="journey-bar" class="progress-bar"></div></div>
     <div class="map-card-foot">
       <p id="journey-text" class="muted small"></p>
-      <button id="btn-overview" class="text-btn small">전체 경로</button>
+      <button id="btn-overview" class="text-btn small">{{ _("전체 경로") }}</button>
     </div>
-    <button id="map-start" class="cta map-start" hidden>▶ 집중 시작</button>
+    <button id="map-start" class="cta map-start" hidden>{{ _("▶ 집중 시작") }}</button>
   </section>
 
   <!-- 아래 탭: 자주 쓰는 화면을 한 번에 -->
-  <nav class="tabbar" aria-label="화면 바꾸기">
-    <button class="tab" data-tab="focus"><span class="tab-icon">⏱️</span><span>집중</span></button>
-    <button class="tab" data-tab="map"><span class="tab-icon">🗺️</span><span>지도</span></button>
-    <button class="tab" data-tab="street"><span class="tab-icon">🚶</span><span>거리 걷기</span></button>
-    <button class="tab" data-tab="closet"><span class="tab-icon">👕</span><span>꾸미기</span></button>
+  <nav class="tabbar" aria-label="{{ _("화면 바꾸기") }}">
+    <button class="tab" data-tab="focus"><span class="tab-icon">⏱️</span><span>{{ _("집중") }}</span></button>
+    <button class="tab" data-tab="map"><span class="tab-icon">🗺️</span><span>{{ _("지도") }}</span></button>
+    <button class="tab" data-tab="street"><span class="tab-icon">🚶</span><span>{{ _("거리 걷기") }}</span></button>
+    <button class="tab" data-tab="closet"><span class="tab-icon">👕</span><span>{{ _("꾸미기") }}</span></button>
   </nav>
 
   <!-- 꾸미기 -->
@@ -161,17 +172,17 @@
     <div class="modal-card">
       <div class="handle"></div>
       <div class="modal-head">
-        <p class="modal-title">꾸미기</p>
-        <button class="close" data-close="closet-modal" aria-label="닫기">✕</button>
+        <p class="modal-title">{{ _("꾸미기") }}</p>
+        <button class="close" data-close="closet-modal" aria-label="{{ _("닫기") }}">✕</button>
       </div>
       <div id="closet" class="closet">
         <div class="closet-head">
           <div id="closet-preview" class="avatar small"></div>
           <div>
-            <p class="section-title flush">나만의 아바타</p>
-            <p class="muted small">100m 걸을 때마다 🐾 1개, 도착하면 🐾 10개 더</p>
-            <p class="coin-line">🐾 <b id="closet-coins">0</b>개 있어요</p>
-            <p id="closet-free" class="free-line" hidden>🎁 지금은 🐾 코인 아이템을 모두 무료로 입어 볼 수 있어요</p>
+            <p class="section-title flush">{{ _("나만의 아바타") }}</p>
+            <p class="muted small">{{ _("100m 걸을 때마다 🐾 1개, 도착하면 🐾 10개 더") }}</p>
+            <p class="coin-line">🐾 <b id="closet-coins">0</b>{{ _("개 있어요") }}</p>
+            <p id="closet-free" class="free-line" hidden>{{ _("🎁 지금은 🐾 코인 아이템을 모두 무료로 입어 볼 수 있어요") }}</p>
           </div>
         </div>
         <div id="slot-tabs" class="slot-tabs" role="tablist"></div>
@@ -180,18 +191,18 @@
         <div id="item-grid" class="item-grid"></div>
       </div>
 
-      <p class="section-title">같이 걷는 친구</p>
+      <p class="section-title">{{ _("같이 걷는 친구") }}</p>
       <div id="char-grid" class="char-grid"></div>
     </div>
   </div>
 
   <!-- 왼쪽 메뉴 (☰): 계정·후원·꾸미기·소리·지도 설정 -->
   <div id="menu-drawer" class="modal drawer" hidden>
-    <nav class="drawer-panel" aria-label="메뉴">
+    <nav class="drawer-panel" aria-label="{{ _("메뉴") }}">
       <div class="drawer-head">
         <img class="drawer-logo" src="/static/icons/icon.svg" alt="" width="36" height="36">
         <div class="drawer-brand"><b>Pomotrip</b></div>
-        <button class="close" data-close="menu-drawer" aria-label="메뉴 닫기">✕</button>
+        <button class="close" data-close="menu-drawer" aria-label="{{ _("메뉴 닫기") }}">✕</button>
       </div>
 
       <div class="drawer-scroll">
@@ -199,37 +210,48 @@
 
         <a class="support-card" href="/support" data-open="support-modal">
           <span class="support-cup" aria-hidden="true">☕</span>
-          <span class="support-text"><b>개발자에게 커피 한 잔</b><small>마음에 들었다면 응원해 주세요</small></span>
+          <span class="support-text"><b>{{ _("개발자에게 커피 한 잔") }}</b><small>{{ _("마음에 들었다면 응원해 주세요") }}</small></span>
           <span class="support-arrow" aria-hidden="true">›</span>
         </a>
 
         <div class="menu-list">
           <button class="menu-item" type="button" data-menu="closet">
-            <span class="menu-icon" aria-hidden="true">👕</span><span>꾸미기 · 같이 걷는 친구</span><span class="menu-go" aria-hidden="true">›</span>
+            <span class="menu-icon" aria-hidden="true">👕</span><span>{{ _("꾸미기 · 같이 걷는 친구") }}</span><span class="menu-go" aria-hidden="true">›</span>
           </button>
           <button class="menu-item" type="button" data-menu="sound">
-            <span class="menu-icon" aria-hidden="true">🎧</span><span>집중할 때 들을 소리</span><span class="menu-go" aria-hidden="true">›</span>
+            <span class="menu-icon" aria-hidden="true">🎧</span><span>{{ _("집중할 때 들을 소리") }}</span><span class="menu-go" aria-hidden="true">›</span>
           </button>
-          <a class="menu-item" href="mailto:{{ contact_email }}?subject=%5B%EB%BD%80%EB%AA%A8%ED%8A%B8%EB%A6%BD%20%EB%AC%B8%EC%9D%98%5D">
-            <span class="menu-icon" aria-hidden="true">✉️</span><span>문의하기<small class="menu-sub">{{ contact_email }}</small></span><span class="menu-go" aria-hidden="true">›</span>
+          <a class="menu-item" href="mailto:{{ contact_email }}?subject={{ _('[뽀모트립 문의]') | urlencode }}">
+            <span class="menu-icon" aria-hidden="true">✉️</span><span>{{ _("문의하기") }}<small class="menu-sub">{{ contact_email }}</small></span><span class="menu-go" aria-hidden="true">›</span>
           </a>
         </div>
 
-        <p class="section-title">지도 모양</p>
+        <p class="section-title">{{ _("지도 모양") }}</p>
         <div id="style-options" class="segmented wide grid2"></div>
 
-        <p class="section-title">지도 위 이름</p>
+        <p class="section-title">{{ _("지도 위 이름") }}</p>
         <div id="label-options" class="segmented wide"></div>
 
-        <p class="section-title">오늘의 기록</p>
+        <p class="section-title">{{ _("오늘의 기록") }}</p>
         <div class="stats">
-          <div><p id="stat-minutes" class="stat-num">0분</p><p class="muted small">집중</p></div>
-          <div><p id="stat-meters" class="stat-num">0m</p><p class="muted small">걸음</p></div>
-          <div><p id="stat-sessions" class="stat-num">0번</p><p class="muted small">완료</p></div>
+          <div><p id="stat-minutes" class="stat-num">{{ _("0분") }}</p><p class="muted small">{{ _("집중") }}</p></div>
+          <div><p id="stat-meters" class="stat-num">0m</p><p class="muted small">{{ _("걸음") }}</p></div>
+          <div><p id="stat-sessions" class="stat-num">{{ _("0번") }}</p><p class="muted small">{{ _("완료") }}</p></div>
+        </div>
+
+        <p class="section-title">언어 · Language</p>
+        <div class="segmented wide lang-switch">
+          <a class="chip{% if lang == 'ko' %} active{% endif %}" href="/?lang=ko" hreflang="ko" lang="ko">한국어</a>
+          <a class="chip{% if lang == 'en' %} active{% endif %}" href="/en" hreflang="en" lang="en">English</a>
+        </div>
+
+        <div class="shortcut-help">
+          <p class="section-title">{{ _("키보드 단축키") }}</p>
+          <p class="muted small"><kbd>Space</kbd> {{ _("시작·일시정지") }} · <kbd>M</kbd> {{ _("소리") }} · <kbd>F</kbd> {{ _("전체 화면") }}</p>
         </div>
 
         <p class="legal-links muted small">
-          <a href="/privacy">개인정보처리방침</a> · <a href="/terms">이용약관</a>
+          <a href="/privacy">{{ _("개인정보처리방침") }}</a> · <a href="/terms">{{ _("이용약관") }}</a>
         </p>
       </div>
     </nav>
@@ -240,8 +262,8 @@
     <div class="modal-card support-sheet">
       <div class="handle"></div>
       <div class="modal-head">
-        <p class="modal-title">개발자에게 커피 한 잔</p>
-        <button class="close" data-close="support-modal" aria-label="닫기">✕</button>
+        <p class="modal-title">{{ _("개발자에게 커피 한 잔") }}</p>
+        <button class="close" data-close="support-modal" aria-label="{{ _("닫기") }}">✕</button>
       </div>
       {% include "_support_body.html" %}
     </div>
@@ -252,10 +274,10 @@
     <div class="modal-card">
       <div class="handle"></div>
       <div class="modal-head">
-        <p class="modal-title">✈️ 어느 나라로 날아갈까요?</p>
-        <button class="close" data-close="fly-modal" aria-label="닫기">✕</button>
+        <p class="modal-title">{{ _("✈️ 어느 나라로 날아갈까요?") }}</p>
+        <button class="close" data-close="fly-modal" aria-label="{{ _("닫기") }}">✕</button>
       </div>
-      <p class="muted small fly-note">인천공항에서 출발해요. 실제 비행시간만큼 집중하면 도착해요.</p>
+      <p class="muted small fly-note">{{ _("인천공항에서 출발해요. 실제 비행시간만큼 집중하면 도착해요.") }}</p>
       <ul id="fly-list" class="results fly-list"></ul>
     </div>
   </div>
@@ -265,10 +287,10 @@
     <div class="modal-card">
       <div class="handle"></div>
       <div class="modal-head">
-        <p class="modal-title">🚄 어디로 떠날까요?</p>
-        <button class="close" data-close="train-modal" aria-label="닫기">✕</button>
+        <p class="modal-title">{{ _("🚄 어디로 떠날까요?") }}</p>
+        <button class="close" data-close="train-modal" aria-label="{{ _("닫기") }}">✕</button>
       </div>
-      <p class="muted small fly-note">서울역에서 출발해요. 실제 열차 소요시간만큼 집중하면 도착해요.</p>
+      <p class="muted small fly-note">{{ _("서울역에서 출발해요. 실제 열차 소요시간만큼 집중하면 도착해요.") }}</p>
       <ul id="train-list" class="results fly-list"></ul>
     </div>
   </div>
@@ -278,23 +300,23 @@
     <div class="modal-card">
       <div class="handle"></div>
       <div class="modal-head">
-        <p class="modal-title">어디로 걸어갈까요?</p>
-        <button class="close" data-close="dest-modal" aria-label="닫기">✕</button>
+        <p class="modal-title">{{ _("어디로 걸어갈까요?") }}</p>
+        <button class="close" data-close="dest-modal" aria-label="{{ _("닫기") }}">✕</button>
       </div>
       <form id="search-form" class="search">
-        <input id="search-input" type="search" placeholder="제주도, 남산서울타워, 한강공원..." autocomplete="off" enterkeyhint="search">
-        <button class="pill primary" type="submit">검색</button>
+        <input id="search-input" type="search" placeholder="{{ _("제주도, 남산서울타워, 한강공원...") }}" autocomplete="off" enterkeyhint="search">
+        <button class="pill primary" type="submit">{{ _("검색") }}</button>
       </form>
       <ul id="search-results" class="results"></ul>
       <div class="random-box">
-        <p class="random-title">🎲 <b>랜덤 명소</b> <span class="muted small">지금 위치에서 이 거리 안</span></p>
-        <div id="random-km" class="segmented wide" role="radiogroup" aria-label="랜덤 거리"></div>
-        <button id="btn-random" class="cta small-cta">명소 뽑기</button>
+        <p class="random-title">🎲 <b>{{ _("랜덤 명소") }}</b> <span class="muted small">{{ _("지금 위치에서 이 거리 안") }}</span></p>
+        <div id="random-km" class="segmented wide" role="radiogroup" aria-label="{{ _("랜덤 거리") }}"></div>
+        <button id="btn-random" class="cta small-cta">{{ _("명소 뽑기") }}</button>
       </div>
       <div class="options">
         <button id="btn-pick" class="option">
           <span class="option-emoji">📍</span>
-          <span><b>지도에서 찍기</b><br><span class="muted small">원하는 곳을 직접 골라요</span></span>
+          <span><b>{{ _("지도에서 찍기") }}</b><br><span class="muted small">{{ _("원하는 곳을 직접 골라요") }}</span></span>
         </button>
       </div>
     </div>
@@ -306,12 +328,12 @@
     <div class="modal-card">
       <div class="handle"></div>
       <div class="modal-head">
-        <p class="modal-title">🎧 집중할 때 들을 소리</p>
-        <button class="close" data-close="sound-modal" aria-label="닫기">✕</button>
+        <p class="modal-title">{{ _("🎧 집중할 때 들을 소리") }}</p>
+        <button class="close" data-close="sound-modal" aria-label="{{ _("닫기") }}">✕</button>
       </div>
       <div id="sound-options" class="sound-options"></div>
-      <label class="sound-volume">🔈 <input id="sound-volume" type="range" min="0" max="1" step="0.05" value="0.4" aria-label="소리 크기"> 🔊</label>
-      <p class="muted small">음원 파일 없이 휴대폰이 직접 만드는 소리예요. 무음 모드에서는 안 들릴 수 있어요.</p>
+      <label class="sound-volume">🔈 <input id="sound-volume" type="range" min="0" max="1" step="0.05" value="0.4" aria-label="{{ _("소리 크기") }}"> 🔊</label>
+      <p class="muted small">{{ _("음원 파일 없이 휴대폰이 직접 만드는 소리예요. 무음 모드에서는 안 들릴 수 있어요.") }}</p>
     </div>
   </div>
 
@@ -319,25 +341,25 @@
     <div class="modal-card">
       <div class="handle"></div>
       <div class="modal-head">
-        <p class="modal-title">몇 분 집중할까요?</p>
-        <button class="close" data-close="time-modal" aria-label="닫기">✕</button>
+        <p class="modal-title">{{ _("몇 분 집중할까요?") }}</p>
+        <button class="close" data-close="time-modal" aria-label="{{ _("닫기") }}">✕</button>
       </div>
       <div class="time-pick">
-        <button id="time-minus" class="round-btn" aria-label="1분 줄이기">−</button>
-        <p class="time-big"><span id="time-value">25</span><small>분</small></p>
-        <button id="time-plus" class="round-btn" aria-label="1분 늘리기">+</button>
+        <button id="time-minus" class="round-btn" aria-label="{{ _("1분 줄이기") }}">−</button>
+        <p class="time-big"><span id="time-value">25</span><small>{{ _("분") }}</small></p>
+        <button id="time-plus" class="round-btn" aria-label="{{ _("1분 늘리기") }}">+</button>
       </div>
-      <input id="time-range" class="time-range" type="range" min="1" max="180" step="1" value="25" aria-label="집중 시간(분)">
+      <input id="time-range" class="time-range" type="range" min="1" max="180" step="1" value="25" aria-label="{{ _("집중 시간(분)") }}">
       <p id="time-hint" class="muted small center-text"></p>
       <div id="time-presets" class="time-presets">
-        <button class="chip" data-min="10">10분</button>
-        <button class="chip" data-min="15">15분</button>
-        <button class="chip" data-min="30">30분</button>
-        <button class="chip" data-min="45">45분</button>
-        <button class="chip" data-min="90">90분</button>
-        <button class="chip" data-min="120">2시간</button>
+        <button class="chip" data-min="10">{{ _("10분") }}</button>
+        <button class="chip" data-min="15">{{ _("15분") }}</button>
+        <button class="chip" data-min="30">{{ _("30분") }}</button>
+        <button class="chip" data-min="45">{{ _("45분") }}</button>
+        <button class="chip" data-min="90">{{ _("90분") }}</button>
+        <button class="chip" data-min="120">{{ _("2시간") }}</button>
       </div>
-      <button id="time-ok" class="cta">이 시간으로 할게요</button>
+      <button id="time-ok" class="cta">{{ _("이 시간으로 할게요") }}</button>
     </div>
   </div>
 
@@ -350,14 +372,14 @@
         <span class="pick-dice">🎲</span>
         <span class="pick-steps"><i>🐾</i><i>🐾</i><i>🐾</i></span>
       </div>
-      <p id="pick-title" class="modal-title">명소를 고르는 중이에요</p>
+      <p id="pick-title" class="modal-title">{{ _("명소를 고르는 중이에요") }}</p>
       <p id="pick-text" class="muted small"></p>
       <ol class="pick-progress">
-        <li id="pick-step-find">주변 명소 찾기</li>
-        <li id="pick-step-pick">하나 뽑기</li>
-        <li id="pick-step-route">가는 길 그리기</li>
+        <li id="pick-step-find">{{ _("주변 명소 찾기") }}</li>
+        <li id="pick-step-pick">{{ _("하나 뽑기") }}</li>
+        <li id="pick-step-route">{{ _("가는 길 그리기") }}</li>
       </ol>
-      <button id="pick-cancel" class="text-btn" type="button">그만두기</button>
+      <button id="pick-cancel" class="text-btn" type="button">{{ _("그만두기") }}</button>
     </div>
   </div>
 
@@ -373,7 +395,7 @@
         <div class="place-body">
           <p id="place-title" class="place-title"></p>
           <p id="place-text" class="place-text"></p>
-          <a id="place-link" class="place-source" target="_blank" rel="noopener" hidden>위키백과에서 더 보기 ›</a>
+          <a id="place-link" class="place-source" target="_blank" rel="noopener" hidden>{{ _("위키백과에서 더 보기 ›") }}</a>
         </div>
       </div>
       <!-- 쉬는 시간 선물: 짧은 광고를 끝까지 보면 꾸미기 아이템 하나 -->
@@ -382,80 +404,80 @@
         <div class="gift-body">
           <p id="gift-title" class="gift-title"></p>
           <p id="gift-text" class="gift-text"></p>
-          <button id="gift-watch" class="gift-btn">광고 보고 선물 받기</button>
-          <button id="gift-wear" class="gift-btn" hidden>바로 입어 보기</button>
+          <button id="gift-watch" class="gift-btn">{{ _("광고 보고 선물 받기") }}</button>
+          <button id="gift-wear" class="gift-btn" hidden>{{ _("바로 입어 보기") }}</button>
         </div>
       </div>
-      <button class="cta soft" data-close="done-modal">좋아요</button>
+      <button class="cta soft" data-close="done-modal">{{ _("좋아요") }}</button>
     </div>
   </div>
 
   <!-- 시즌 아이템 사기 -->
   <div id="buy-modal" class="modal center" hidden>
     <div class="modal-card buy">
-      <button class="close corner" data-close="buy-modal" aria-label="닫기">✕</button>
+      <button class="close corner" data-close="buy-modal" aria-label="{{ _("닫기") }}">✕</button>
       <p id="buy-season" class="buy-season"></p>
       <div id="buy-art" class="buy-art"></div>
       <p id="buy-name" class="modal-title"></p>
       <p id="buy-items" class="buy-items"></p>
       <p id="buy-note" class="muted small"></p>
-      <p id="buy-test" class="buy-test" hidden>🧪 지금은 테스트 결제예요. 실제로 돈이 나가지 않아요.</p>
+      <p id="buy-test" class="buy-test" hidden>{{ _("🧪 지금은 테스트 결제예요. 실제로 돈이 나가지 않아요.") }}</p>
       <div id="buy-login" class="buy-login" hidden>
         <p id="buy-login-text" class="small"></p>
         <div id="buy-login-links" class="buy-login-links"></div>
       </div>
       <p id="buy-error" class="buy-error" hidden></p>
-      <button id="buy-ok" class="cta">결제하기</button>
+      <button id="buy-ok" class="cta">{{ _("결제하기") }}</button>
     </div>
   </div>
 
   <!-- 광고 자리 (AD_PROVIDER=mock일 때 진짜 광고 대신 보여요) -->
   <div id="ad-modal" class="modal center ad-modal" hidden>
     <div class="modal-card ad">
-      <p class="ad-label">광고 · 테스트</p>
+      <p class="ad-label">{{ _("광고 · 테스트") }}</p>
       <div class="ad-stage">
         <span class="ad-moon">🌙</span><span class="ad-cloud c1">☁️</span><span class="ad-cloud c2">☁️</span>
-        <p class="ad-copy">여기에 짧은 광고가 나와요</p>
-        <p class="ad-sub">지금은 테스트라 진짜 광고 대신 이 화면이 보여요</p>
+        <p class="ad-copy">{{ _("여기에 짧은 광고가 나와요") }}</p>
+        <p class="ad-sub">{{ _("지금은 테스트라 진짜 광고 대신 이 화면이 보여요") }}</p>
       </div>
       <div class="ad-progress"><span id="ad-bar"></span></div>
       <p id="ad-left" class="muted small"></p>
-      <button id="ad-close" class="cta soft">그만 볼래요</button>
+      <button id="ad-close" class="cta soft">{{ _("그만 볼래요") }}</button>
     </div>
   </div>
 
   <!-- 아이디로 로그인 · 회원가입 -->
   <div id="auth-modal" class="modal center" hidden>
     <div class="modal-card auth">
-      <button class="close corner" data-close="auth-modal" aria-label="닫기">✕</button>
-      <p class="modal-title">뽀모트립 계정</p>
+      <button class="close corner" data-close="auth-modal" aria-label="{{ _("닫기") }}">✕</button>
+      <p class="modal-title">{{ _("뽀모트립 계정") }}</p>
       <div class="segmented wide auth-tabs" role="tablist">
-        <button id="auth-tab-signin" class="chip active" role="tab" type="button">로그인</button>
-        <button id="auth-tab-signup" class="chip" role="tab" type="button">회원가입</button>
+        <button id="auth-tab-signin" class="chip active" role="tab" type="button">{{ _("로그인") }}</button>
+        <button id="auth-tab-signup" class="chip" role="tab" type="button">{{ _("회원가입") }}</button>
       </div>
       <form id="auth-form" class="auth-form" novalidate>
-        <label>아이디
-          <input id="auth-username" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20" placeholder="영어 소문자·숫자 4~20자" required>
+        <label>{{ _("아이디") }}
+          <input id="auth-username" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20" placeholder="{{ _("영어 소문자·숫자 4~20자") }}" required>
         </label>
-        <label>비밀번호
-          <input id="auth-password" name="password" type="password" autocomplete="current-password" maxlength="100" placeholder="8자 이상" required>
+        <label>{{ _("비밀번호") }}
+          <input id="auth-password" name="password" type="password" autocomplete="current-password" maxlength="100" placeholder="{{ _("8자 이상") }}" required>
         </label>
         <div id="auth-signup-fields" class="auth-signup-fields" hidden>
-          <label>이름
-            <input id="auth-name" name="name" autocomplete="nickname" maxlength="20" placeholder="화면에 보일 이름">
+          <label>{{ _("이름") }}
+            <input id="auth-name" name="name" autocomplete="nickname" maxlength="20" placeholder="{{ _("화면에 보일 이름") }}">
           </label>
-          <label>성별
+          <label>{{ _("성별") }}
             <select id="auth-gender" name="gender"></select>
           </label>
-          <label>나이대
+          <label>{{ _("나이대") }}
             <select id="auth-age" name="age_group"></select>
           </label>
-          <label>직업
+          <label>{{ _("직업") }}
             <select id="auth-job" name="job"></select>
           </label>
         </div>
         <p id="auth-error" class="buy-error" hidden></p>
-        <button id="auth-submit" class="cta" type="submit">로그인</button>
+        <button id="auth-submit" class="cta" type="submit">{{ _("로그인") }}</button>
       </form>
     </div>
   </div>
@@ -479,6 +501,8 @@
       addEventListener("unhandledrejection", (e) => report(`promise: ${e.reason && (e.reason.stack || e.reason.message) || e.reason}`, "", 0));
     })();
   </script>
+  <script id="i18n-dict" type="application/json">{{ i18n | tojson }}</script>
+  <script src="/static/i18n.js"></script>
   <script src="/static/vendor/maplibre/maplibre-gl.js"></script>
   <script src="/static/avatar.js"></script>
   <script src="/static/pets.js"></script>

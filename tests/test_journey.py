@@ -142,7 +142,7 @@ def test_nominatim_parses_and_caches_with_user_agent():
 
 def test_search_endpoint():
     class Fake:
-        def search(self, q):
+        def search(self, q, lang="ko"):
             return [SearchResult("남산서울타워", "서울 용산구", 37.5512, 126.9882)]
 
     app.dependency_overrides[get_geocoder] = lambda: Fake()

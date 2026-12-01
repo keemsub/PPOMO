@@ -26,8 +26,8 @@
         bar.style.width = "100%";
       });
       const tick = () => {
-        left.textContent = remain > 0 ? `${remain}초 뒤에 선물을 받아요` : "다 봤어요!";
-        btn.textContent = remain > 0 ? "그만 볼래요" : "선물 받기 🎁";
+        left.textContent = remain > 0 ? T("{n}초 뒤에 선물을 받아요", { n: remain }) : T("다 봤어요!");
+        btn.textContent = remain > 0 ? T("그만 볼래요") : T("선물 받기 🎁");
         btn.classList.toggle("ready", remain <= 0);
       };
       tick();
