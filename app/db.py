@@ -47,6 +47,22 @@ class UserState(Base):
     updated_at: Mapped[datetime] = mapped_column(default=_now, onupdate=_now)
 
 
+class Order(Base):
+    """상점 주문: 결제를 마치면 status가 paid가 되고, 그 상품의 아이템을 갖게 돼요."""
+
+    __tablename__ = "orders"
+
+    id: Mapped[str] = mapped_column(String(40), primary_key=True)  # 주문 번호
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    product_id: Mapped[str] = mapped_column(String(60))
+    amount: Mapped[int] = mapped_column()  # 원
+    provider: Mapped[str] = mapped_column(String(20))  # test / toss
+    status: Mapped[str] = mapped_column(String(20), default="pending")  # pending / paid / failed
+    payment_key: Mapped[str] = mapped_column(String(200), default="")
+    created_at: Mapped[datetime] = mapped_column(default=_now)
+    paid_at: Mapped[datetime | None] = mapped_column(default=None)
+
+
 def normalize_url(url: str) -> str:
     # Neon·Supabase가 주는 postgres:// 주소를 SQLAlchemy가 쓰는 형식으로 바꿔요.
     for prefix in ("postgres://", "postgresql://"):
@@ -100,7 +116,9 @@ def load_state(db: Session, user_id: int) -> tuple[dict[str, Any] | None, int]:
 
 
 def delete_user(db: Session, user_id: int) -> None:
-    """회원 탈퇴: 저장된 기록과 회원 정보를 모두 지워요."""
+    """회원 탈퇴: 저장된 기록, 주문 내역, 회원 정보를 모두 지워요."""
+    for order in db.scalars(select(Order).where(Order.user_id == user_id)):
+        db.delete(order)
     state = db.get(UserState, user_id)
     if state is not None:
         db.delete(state)

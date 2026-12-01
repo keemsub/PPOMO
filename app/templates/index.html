@@ -155,10 +155,11 @@
             <p class="section-title flush">나만의 아바타</p>
             <p class="muted small">100m 걸을 때마다 🐾 1개, 도착하면 🐾 10개 더</p>
             <p class="coin-line">🐾 <b id="closet-coins">0</b>개 있어요</p>
-            <p id="closet-free" class="free-line" hidden>🎁 지금은 모든 아이템을 무료로 입어 볼 수 있어요</p>
+            <p id="closet-free" class="free-line" hidden>🎁 지금은 🐾 코인 아이템을 모두 무료로 입어 볼 수 있어요</p>
           </div>
         </div>
         <div id="slot-tabs" class="slot-tabs" role="tablist"></div>
+        <div id="shop-banner" class="shop-banner" hidden></div>
         <div id="palette" class="palette" hidden></div>
         <div id="item-grid" class="item-grid"></div>
       </div>
@@ -327,7 +328,51 @@
           <a id="place-link" class="place-source" target="_blank" rel="noopener" hidden>위키백과에서 더 보기 ›</a>
         </div>
       </div>
+      <!-- 쉬는 시간 선물: 짧은 광고를 끝까지 보면 꾸미기 아이템 하나 -->
+      <div id="done-gift" class="gift-card" hidden>
+        <div id="gift-art" class="gift-art">🎁</div>
+        <div class="gift-body">
+          <p id="gift-title" class="gift-title"></p>
+          <p id="gift-text" class="gift-text"></p>
+          <button id="gift-watch" class="gift-btn">광고 보고 선물 받기</button>
+          <button id="gift-wear" class="gift-btn" hidden>바로 입어 보기</button>
+        </div>
+      </div>
       <button class="cta soft" data-close="done-modal">좋아요</button>
+    </div>
+  </div>
+
+  <!-- 시즌 아이템 사기 -->
+  <div id="buy-modal" class="modal center" hidden>
+    <div class="modal-card buy">
+      <button class="close corner" data-close="buy-modal" aria-label="닫기">✕</button>
+      <p id="buy-season" class="buy-season"></p>
+      <div id="buy-art" class="buy-art"></div>
+      <p id="buy-name" class="modal-title"></p>
+      <p id="buy-items" class="buy-items"></p>
+      <p id="buy-note" class="muted small"></p>
+      <p id="buy-test" class="buy-test" hidden>🧪 지금은 테스트 결제예요. 실제로 돈이 나가지 않아요.</p>
+      <div id="buy-login" class="buy-login" hidden>
+        <p id="buy-login-text" class="small"></p>
+        <div id="buy-login-links" class="buy-login-links"></div>
+      </div>
+      <p id="buy-error" class="buy-error" hidden></p>
+      <button id="buy-ok" class="cta">결제하기</button>
+    </div>
+  </div>
+
+  <!-- 광고 자리 (AD_PROVIDER=mock일 때 진짜 광고 대신 보여요) -->
+  <div id="ad-modal" class="modal center ad-modal" hidden>
+    <div class="modal-card ad">
+      <p class="ad-label">광고 · 테스트</p>
+      <div class="ad-stage">
+        <span class="ad-moon">🌙</span><span class="ad-cloud c1">☁️</span><span class="ad-cloud c2">☁️</span>
+        <p class="ad-copy">여기에 짧은 광고가 나와요</p>
+        <p class="ad-sub">지금은 테스트라 진짜 광고 대신 이 화면이 보여요</p>
+      </div>
+      <div class="ad-progress"><span id="ad-bar"></span></div>
+      <p id="ad-left" class="muted small"></p>
+      <button id="ad-close" class="cta soft">그만 볼래요</button>
     </div>
   </div>
 
@@ -354,6 +399,7 @@
   <script src="/static/avatar.js"></script>
   <script src="/static/pets.js"></script>
   <script src="/static/sound.js"></script>
+  <script src="/static/ads.js"></script>
   <script src="/static/app.js"></script>
   {% if goatcounter %}
   <!-- 방문 통계 (GoatCounter: 쿠키·개인정보 없이 방문 수만 세요) -->

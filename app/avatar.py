@@ -5,6 +5,9 @@
 - slot: 어디에 입히는지 (hair 머리, top 옷, hat 모자, face 얼굴, neck 목, bag 가방, color 배경색)
 - price: 발자국 코인 가격 (0이면 처음부터 가지고 있어요)
 - premium: True면 나중에 유료로 팔 아이템이에요. 지금은 '곧 만나요'로만 보여요.
+- krw: 0보다 크면 돈(원)으로 사는 시즌 한정 아이템이에요. 결제는 app/shop.py가 맡아요.
+- gift: True면 쉬는 시간에 광고를 보고 받는 선물 아이템이에요 (코인으로는 못 사요).
+- season: 시즌 한정 아이템의 묶음 이름 (예: winter)
 """
 
 from dataclasses import asdict, dataclass
@@ -15,7 +18,8 @@ SLOTS = ("hair", "top", "hat", "face", "neck", "bag", "color")
 SKIN_TONES = ["#ffe6d5", "#f7d2b4", "#e9b892", "#c98f69", "#8f5c3e"]
 HAIR_COLORS = ["#3d2c25", "#1f1b1d", "#7b4b2e", "#d6a25c", "#e5836d", "#8f7fd6", "#6fbf9a"]
 TOP_COLORS = ["#7fcfa8", "#ffb4a2", "#9cc7f0", "#f6d365", "#c3b1f0", "#fdfaf5", "#4f5d7e"]
-# True면 코인 없이 모든 아이템(특별 아이템 포함)을 입을 수 있어요.
+# True면 코인 없이 모든 코인 아이템(특별 아이템 포함)을 입을 수 있어요.
+# 돈으로 사는 시즌 아이템과 광고 선물 아이템은 이 값과 상관없이 따로 가져야 해요.
 # 다시 잠그려면 False로 바꾸면 돼요.
 ALL_ITEMS_FREE = True
 METERS_PER_COIN = 100  # 100m 걸을 때마다 발자국 코인 1개
@@ -30,6 +34,9 @@ class Item:
     icon: str  # 이모지, color 칸은 색 코드
     price: int = 0
     premium: bool = False
+    krw: int = 0
+    gift: bool = False
+    season: str = ""
 
 
 ITEMS: list[Item] = [
@@ -101,7 +108,24 @@ ITEMS: list[Item] = [
     Item("color-lemon", "color", "레몬", "#fff6c2", 30),
     Item("color-sea", "color", "바다", "#cdeef0", 30),
     Item("color-night", "color", "밤하늘", "#c9c6f2", 0, premium=True),
+    # ---- 겨울 한정 (돈으로 사는 아이템, 상점에서 팔아요) ----
+    Item("hat-santa", "hat", "산타 모자", "🎅", krw=900, season="winter"),
+    Item("hat-earmuffs", "hat", "털 귀마개", "🤍", krw=700, season="winter"),
+    Item("top-snowknit", "top", "눈꽃 니트", "❄️", krw=1000, season="winter"),
+    Item("neck-mittens", "neck", "벙어리장갑", "🧤", krw=700, season="winter"),
+    Item("bag-snowman", "bag", "꼬마 눈사람", "⛄", krw=800, season="winter"),
+    Item("bag-cocoa", "bag", "코코아 한 잔", "☕", krw=500, season="winter"),
+    Item("color-snowfall", "color", "첫눈", "#e4edf8", krw=500, season="winter"),
+    # ---- 쉬는 시간 선물 (광고를 보면 하나씩 받아요) ----
+    Item("hat-cloud", "hat", "구름 머리핀", "☁️", gift=True),
+    Item("face-blush", "face", "발그레 볼", "🌸", gift=True),
+    Item("neck-clover", "neck", "네잎클로버", "🍀", gift=True),
+    Item("bag-letter", "bag", "손편지", "💌", gift=True),
+    Item("color-sunset", "color", "노을", "#ffe1cc", gift=True),
 ]
+
+ITEMS_BY_ID = {item.id: item for item in ITEMS}
+GIFT_COINS = 20  # 선물 아이템을 다 모은 뒤 광고를 보면 대신 받는 코인
 
 
 def catalog() -> dict:
@@ -114,6 +138,7 @@ def catalog() -> dict:
         "meters_per_coin": METERS_PER_COIN,
         "arrival_bonus": ARRIVAL_BONUS,
         "all_free": ALL_ITEMS_FREE,
+        "gift_coins": GIFT_COINS,
     }
 
 
