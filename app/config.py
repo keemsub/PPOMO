@@ -61,6 +61,17 @@ class Settings(BaseSettings):
     ad_daily_limit: int = 3  # 하루에 광고로 받을 수 있는 선물 수
     ad_seconds: int = 15  # 광고(자리)를 끝까지 봐야 하는 시간(초)
 
+    # ---- 후원하기 (/support) ----
+    # 사업자 등록 없이 받는 개인 송금 링크. 비우면 그 버튼이 안 보여요.
+    # 토스아이디 링크 (예: https://toss.me/pomotrip 또는 아이디만 pomotrip)
+    support_toss: str = ""
+    # 카카오페이 송금코드 링크 (예: https://qr.kakaopay.com/Ej8abc123)
+    support_kakaopay: str = ""
+    # Ko-fi 페이지 (예: https://ko-fi.com/pomotrip 또는 이름만) — 해외 카드·PayPal
+    support_kofi: str = ""
+    # 후원 페이지 맨 위에 보일 한마디 (비우면 기본 문구)
+    support_message: str = ""
+
     def ga_id(self) -> str:
         """올바른 모양(G-로 시작)일 때만 측정 ID를 돌려줘요. 잘못 넣으면 빈 값."""
         ga = self.ga_measurement_id.strip().upper()
