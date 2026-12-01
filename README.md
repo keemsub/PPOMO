@@ -68,7 +68,7 @@ uv run uvicorn app.main:app --reload
 1. render.com 에서 **GitHub 계정으로 가입**해요.
 2. 대시보드에서 **New → Blueprint** 를 누르고, GitHub 연결 화면에서 `pomotrip` 저장소 접근을 허용한 뒤 고르세요.
 3. `ORS_API_KEY` 입력 칸이 나오면 키를 넣거나, 없으면 비워 두세요(데모 지도로 동작). 나중에 서비스의 Environment 메뉴에서 넣어도 돼요.
-4. **Deploy Blueprint** 를 누르고 몇 분 기다리면 `https://pomotrip.onrender.com` 같은 주소가 생겨요.
+4. **Deploy Blueprint** 를 누르고 몇 분 기다리면 `https://ppomo.onrender.com` 같은 주소가 생겨요.
 5. 휴대폰 브라우저로 그 주소를 열고 위치 권한을 허용하세요.
 6. 앱처럼 쓰려면 홈 화면에 추가하세요.
    - 아이폰(Safari): 공유 버튼 → **홈 화면에 추가**
