@@ -137,6 +137,14 @@
       `<path fill="${c}" d="M43 104 Q43 91 60 91 Q77 91 77 104 L77 111 Q60 115 43 111Z"/>` +
       `<path d="M52 92 L60 104 L68 92" stroke="#fffaf2" stroke-width="3" fill="none" stroke-linejoin="round"/>` +
       `<path fill="#e5566e" d="M60 104 L55 122 L58 122 L61 105Z"/><path fill="#e5566e" d="M60 104 L66 120 L63 121 L59 105Z"/><ellipse cx="60" cy="104.5" rx="3.5" ry="2.5" fill="#c9485b"/>`,
+    // 겨울 한정: 눈꽃 니트 (옷 색 위에 하얀 눈꽃 무늬)
+    "top-snowknit": (c, skin, id) =>
+      legs("#6d6a86") +
+      arms(c, skin) +
+      `<clipPath id="k${id}"><path d="${TORSO}"/></clipPath><path fill="${c}" d="${TORSO}"/>` +
+      `<g clip-path="url(#k${id})"><path d="M38 99 H82" stroke="#fffaf2" stroke-width="3"/><path d="M38 124 H82" stroke="#fffaf2" stroke-width="3"/>` +
+      `<g stroke="#fffaf2" stroke-width="1.4" stroke-linecap="round">${[[49, 111], [60, 111], [71, 111]].map(([x, y]) => `<path d="M${x} ${y - 5} V${y + 5} M${x - 4.3} ${y - 2.5} L${x + 4.3} ${y + 2.5} M${x - 4.3} ${y + 2.5} L${x + 4.3} ${y - 2.5}"/>`).join("")}</g></g>` +
+      `<path d="M50 92 Q60 99 70 92" stroke="${shade(c, -0.2)}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`,
   };
 
   // 우비는 모자(후드)가 머리 뒤로 보여요
@@ -159,6 +167,11 @@
     "hat-bunny": `<g fill="#fffaf2" stroke="#eadfd6" stroke-width="1.2"><ellipse cx="45" cy="14" rx="7" ry="14" transform="rotate(-14 45 14)"/><ellipse cx="75" cy="14" rx="7" ry="14" transform="rotate(14 75 14)"/></g><g fill="#ffc2d1"><ellipse cx="45" cy="15" rx="3.2" ry="9" transform="rotate(-14 45 15)"/><ellipse cx="75" cy="15" rx="3.2" ry="9" transform="rotate(14 75 15)"/></g><path d="M28 38 Q60 16 92 38" stroke="#ff8fb1" stroke-width="4" fill="none" stroke-linecap="round"/>`,
     "hat-headphones": `<path d="M25 60 Q24 17 60 17 Q96 17 95 60" stroke="#6d6a86" stroke-width="5" fill="none" stroke-linecap="round"/><rect x="16" y="50" width="14" height="22" rx="7" fill="#9cc7f0"/><rect x="90" y="50" width="14" height="22" rx="7" fill="#9cc7f0"/><rect x="21" y="53" width="7" height="16" rx="3.5" fill="#7fb0e0"/><rect x="92" y="53" width="7" height="16" rx="3.5" fill="#7fb0e0"/>`,
     "hat-leaf": `<path d="M60 27 Q59 19 60 13" stroke="#5aa54a" stroke-width="2.2" fill="none" stroke-linecap="round"/><path fill="#7cc46b" d="M60 15 Q48 4 41 12 Q49 19 60 15Z"/><path fill="#8fd47c" d="M60 14 Q71 2 79 9 Q71 18 60 14Z"/>`,
+    // 겨울 한정
+    "hat-santa": `<path fill="#e5566e" d="M27 42 C30 18 50 8 68 10 Q90 13 99 30 L92 34 Q84 22 72 22 C86 30 92 38 93 42Z"/><path fill="#e5566e" d="M68 10 Q92 8 101 28 L96 32 Q88 18 70 16Z"/><ellipse cx="60" cy="42" rx="36" ry="7.5" fill="#fffaf2"/><circle cx="100" cy="32" r="7" fill="#fffaf2"/>`,
+    "hat-earmuffs": `<path d="M27 54 Q25 16 60 16 Q95 16 93 54" stroke="#c9b8a8" stroke-width="4" fill="none" stroke-linecap="round"/><g fill="#fffaf2" stroke="#eadfd6" stroke-width="1.2"><circle cx="24" cy="60" r="11"/><circle cx="96" cy="60" r="11"/></g><g fill="#ffd6e0"><circle cx="24" cy="60" r="5"/><circle cx="96" cy="60" r="5"/></g>`,
+    // 쉬는 시간 선물
+    "hat-cloud": `<g transform="translate(80 27)"><g fill="#ffffff" stroke="#d8e6f5" stroke-width="1.2"><circle cx="-7" cy="2" r="6"/><circle cx="0" cy="-3" r="7.5"/><circle cx="8" cy="2" r="6"/><rect x="-12" y="1" width="25" height="7" rx="3.5"/></g><circle cx="-3" cy="2" r="0.9" fill="${INK}"/><circle cx="4" cy="2" r="0.9" fill="${INK}"/></g>`,
   };
 
   // ---------- 얼굴 (안경, 스티커) ----------
@@ -169,6 +182,7 @@
     "face-sunglasses": `<g fill="#2f2b36"><path d="M36 57 H58 Q58 71 47 71 Q36 71 36 57Z"/><path d="M62 57 H84 Q84 71 73 71 Q62 71 62 57Z"/></g><path d="M58 59 H62 M36 58 L28 56 M84 58 L92 56" stroke="#2f2b36" stroke-width="2"/><g fill="#fff" opacity="0.5"><path d="M40 60 L45 60 L41 65Z"/><path d="M66 60 L71 60 L67 65Z"/></g>`,
     "face-stars": star(37, 72, 4.5) + star(83, 72, 4.5) + star(31, 66, 2.5),
     "face-bandage": `<g transform="rotate(-22 81 70)"><rect x="72" y="66.5" width="18" height="7" rx="3.5" fill="#f7d7b5"/><rect x="78" y="66.5" width="6" height="7" fill="#efc79f"/><g fill="#d9a77e"><circle cx="75" cy="69" r="0.6"/><circle cx="75" cy="71.5" r="0.6"/><circle cx="87" cy="69" r="0.6"/><circle cx="87" cy="71.5" r="0.6"/></g></g>`,
+    "face-blush": `<g fill="#ff7f9f" opacity="0.55"><ellipse cx="40" cy="71" rx="7" ry="4"/><ellipse cx="80" cy="71" rx="7" ry="4"/></g><g stroke="#ff8fb1" stroke-width="1" stroke-linecap="round"><path d="M36 69 L35 72 M40 68.5 L39 71.5 M44 69 L43 72"/><path d="M76 69 L75 72 M80 68.5 L79 71.5 M84 69 L83 72"/></g>`,
   };
 
   // ---------- 목 ----------
@@ -182,7 +196,9 @@
       .map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="4.6" fill="${c}"/><circle cx="${x}" cy="${y}" r="1.4" fill="#fffaf2"/>`)
       .join(""),
     "neck-bell": `<path d="M43 92 Q60 101 77 92" stroke="#e5566e" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="60" cy="103" r="5.5" fill="#f5c542" stroke="#d9a62b" stroke-width="1.2"/><path d="M54.5 102.5 H65.5" stroke="#d9a62b" stroke-width="1.2"/><circle cx="60" cy="106" r="1.3" fill="#8a6b2b"/>`,
-  };
+
+    "neck-mittens": `<path d="M40 95 Q60 104 80 95" stroke="#fffaf2" stroke-width="1.6" fill="none"/><g fill="#e5566e"><path d="M37 96 Q31 97 32 106 Q33 113 39 112 Q44 111 43 104 L42 97Z"/><path d="M83 96 Q89 97 88 106 Q87 113 81 112 Q76 111 77 104 L78 97Z"/></g><g fill="#fffaf2"><rect x="35" y="94" width="9" height="4" rx="2"/><rect x="76" y="94" width="9" height="4" rx="2"/></g>`,
+    "neck-clover": `<path d="M48 92 Q60 102 72 92" stroke="#c9b8a8" stroke-width="1.2" fill="none"/><g transform="translate(60 103)" fill="#6fbf7a"><circle cx="-3" cy="-3" r="3.3"/><circle cx="3" cy="-3" r="3.3"/><circle cx="-3" cy="3" r="3.3"/><circle cx="3" cy="3" r="3.3"/></g><circle cx="60" cy="103" r="1.3" fill="#4f9d5c"/>`,  };
 
   // ---------- 가방·손에 든 것 (back: 몸 뒤, front: 몸 앞) ----------
   const BAG = {
@@ -213,6 +229,15 @@
     },
     "bag-map": {
       front: `<g transform="rotate(-8 92 112)"><path fill="#fff1d6" stroke="#d9b465" stroke-width="1.2" d="M78 100 L86 103 L94 100 L102 103 V121 L94 118 L86 121 L78 118Z"/><path d="M86 103 V121 M94 100 V118" stroke="#d9b465" stroke-width="1"/><path d="M81 115 Q88 106 97 110" stroke="#e5566e" stroke-width="1.3" stroke-dasharray="2 2" fill="none"/><circle cx="98" cy="109" r="1.8" fill="#e5566e"/></g>`,
+    },
+    "bag-snowman": {
+      front: `<circle cx="93" cy="124" r="9" fill="#ffffff" stroke="#d8e6f5" stroke-width="1.2"/><circle cx="93" cy="109" r="7" fill="#ffffff" stroke="#d8e6f5" stroke-width="1.2"/><path d="M93 110 L99 111.5 L93 112Z" fill="#ff9a4d"/><circle cx="90.5" cy="107.5" r="1" fill="${INK}"/><circle cx="95" cy="107.5" r="1" fill="${INK}"/><path d="M86 115 Q93 119 100 115" stroke="#e5566e" stroke-width="2.4" fill="none" stroke-linecap="round"/><rect x="88" y="99" width="10" height="4" rx="1" fill="#4f5d7e"/><rect x="90" y="94" width="6" height="6" rx="1" fill="#4f5d7e"/>`,
+    },
+    "bag-cocoa": {
+      front: `<rect x="82" y="110" width="15" height="16" rx="3.5" fill="#fffaf2" stroke="#eadfd6" stroke-width="1.2"/><path d="M97 114 Q103 114 103 118.5 Q103 123 97 123" stroke="#eadfd6" stroke-width="2.2" fill="none"/><ellipse cx="89.5" cy="111" rx="6.5" ry="1.8" fill="#9a6a4b"/><path d="M86 106 q2 -3 0 -6 M91 106 q2 -3 0 -6" stroke="#d8cfc6" stroke-width="1.2" fill="none" stroke-linecap="round"/><path d="M85 118 h9" stroke="#e5566e" stroke-width="2"/>`,
+    },
+    "bag-letter": {
+      front: `<g transform="rotate(-10 92 116)"><rect x="81" y="108" width="23" height="16" rx="2.5" fill="#fffaf2" stroke="#eadfd6" stroke-width="1.2"/><path d="M81.5 109 L92.5 117.5 L103.5 109" stroke="#eadfd6" stroke-width="1.2" fill="none"/><path d="M92.5 113.5 c-1.6 -2.2 -4.6 -0.4 -2.6 1.8 l2.6 2.6 l2.6 -2.6 c2 -2.2 -1 -4 -2.6 -1.8Z" fill="#ff7f9f"/></g>`,
     },
   };
 

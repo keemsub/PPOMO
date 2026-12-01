@@ -49,6 +49,18 @@ class Settings(BaseSettings):
     google_site_verification: str = ""
     naver_site_verification: str = ""
 
+    # ---- 수익화 (상점과 광고) ----
+    # 결제 방식: test = 돈이 안 나가는 테스트 결제 (기본값), toss = 토스페이먼츠 (나중에 연결)
+    payment_provider: str = "test"
+    # 토스페이먼츠 키 (개발자센터에서 무료로 받는 테스트 키부터). 비워 두면 test 결제를 써요.
+    toss_client_key: str = ""
+    toss_secret_key: str = ""
+    # 광고 방식: mock = 진짜 광고 대신 '광고 자리' 화면 (기본값), adsense = 구글 광고 (나중에 연결)
+    ad_provider: str = "mock"
+    adsense_client: str = ""  # 예: ca-pub-1234567890 (구글 애드센스 승인 후)
+    ad_daily_limit: int = 3  # 하루에 광고로 받을 수 있는 선물 수
+    ad_seconds: int = 15  # 광고(자리)를 끝까지 봐야 하는 시간(초)
+
     def login_providers(self) -> list[str]:
         providers = []
         if self.kakao_client_id:

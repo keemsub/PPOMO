@@ -42,6 +42,7 @@ from app.places import (
     pick_attraction,
     pick_destination,
 )
+from app.shop import router as shop_router
 from app.trains import catalog as train_catalog
 from app.weather import OpenMeteoWeather
 from app.wiki import WikiGuide
@@ -60,6 +61,7 @@ app.add_middleware(
     max_age=60 * 60 * 24 * 60,
 )
 app.include_router(auth_router)
+app.include_router(shop_router)
 
 
 app.mount("/static", StaticFiles(directory=BASE_DIR / "static"), name="static")
