@@ -62,3 +62,40 @@ def test_weather_api_failure_is_502():
         assert TestClient(app).get("/api/weather?lat=37.5&lon=127").status_code == 502
     finally:
         app.dependency_overrides.clear()
+
+
+def test_falls_back_to_met_norway_when_open_meteo_fails():
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.host == "api.open-meteo.com":
+            return httpx.Response(429, json={"reason": "Daily API request limit exceeded"})
+        assert request.url.host == "api.met.no"
+        return httpx.Response(
+            200,
+            json={
+                "properties": {
+                    "timeseries": [
+                        {
+                            "data": {
+                                "instant": {"details": {"air_temperature": 3.4}},
+                                "next_1_hours": {"summary": {"symbol_code": "lightsnow_night"}},
+                            }
+                        }
+                    ]
+                }
+            },
+        )
+
+    source = OpenMeteoWeather(client=httpx.Client(transport=httpx.MockTransport(handler)))
+    w = source.current(37.5665, 126.978)
+    assert (w.kind, w.temp, w.is_day) == ("snow", 3, False)
+
+
+def test_describe_met_symbols():
+    from app.weather import describe_met
+
+    assert describe_met("clearsky_day")[0] == "clear"
+    assert describe_met("partlycloudy_night")[0] == "clear"
+    assert describe_met("cloudy")[0] == "cloudy"
+    assert describe_met("heavyrainandthunder")[0] == "storm"
+    assert describe_met("lightsleetshowers_day")[0] == "snow"
+    assert describe_met("fog")[0] == "fog"
