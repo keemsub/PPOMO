@@ -279,7 +279,8 @@ map.on("style.load", () => {
 
 // 지명 줄이기: '간단히'면 나라·도시 이름과 명소(공원·조형물·박물관 등)만 남기고 동네·가게·도로 이름은 숨겨요.
 let labelMode = store.get("labels", "simple");
-const KEEP_LABEL = /(country|continent|state|city|capital)/;
+// 시·도는 늘 보여요 (state 도, city 시, town 작은 시·읍)
+const KEEP_LABEL = /(country|continent|state|province|city|capital|town)/;
 function applyLabels() {
   const style = map.getStyle?.();
   if (!style) return;
@@ -507,6 +508,14 @@ function pinElement(emoji, label) {
 
 const walkerEl = walkerElement();
 const walker = new maplibregl.Marker({ element: walkerEl, anchor: "bottom" });
+// 지도를 확대하면 길과 건물이 커지니 캐릭터도 같이 커져서 크기 비율이 비슷하게 보여요.
+// 너무 작아지거나 화면을 덮지 않게 0.8배~2.2배 사이로 막아요. (거리 시점은 따로 크게)
+function scaleWalker() {
+  const k = Math.min(2.2, Math.max(0.8, 1 + (map.getZoom() - 15) * 0.3));
+  walkerEl.style.setProperty("--walker-scale", k.toFixed(3));
+}
+map.on("zoom", scaleWalker);
+scaleWalker();
 const originEl = document.createElement("div");
 originEl.className = "origin-dot";
 const originMarker = new maplibregl.Marker({ element: originEl });
