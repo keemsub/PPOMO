@@ -780,3 +780,35 @@ button { cursor: pointer; border: none; background: none; }
 .ad-progress { height: 6px; border-radius: 999px; background: #f1ebe3; overflow: hidden; }
 .ad-progress span { display: block; height: 100%; width: 0; background: #ff9fb8; border-radius: 999px; }
 #ad-close.ready { background: #ff9fb8; color: white; }
+/* ---------- 🎲 명소 뽑는 동안의 로딩 창 ---------- */
+.pick-loading { z-index: 30; backdrop-filter: blur(3px); }
+.pick-card { max-width: 340px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.pick-scene { position: relative; width: 120px; height: 104px; margin-bottom: 6px; }
+.pick-globe {
+  position: absolute; inset: 8px 12px 18px; display: grid; place-items: center;
+  font-size: 3.2rem; border-radius: 50%; background: var(--mint-soft);
+  animation: pick-breathe 2.4s ease-in-out infinite;
+}
+.pick-dice { position: absolute; right: 2px; top: 0; font-size: 1.7rem; animation: pick-roll 1.6s ease-in-out infinite; }
+.pick-steps { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; gap: 10px; font-size: 0.9rem; }
+.pick-steps i { font-style: normal; opacity: 0.15; animation: pick-step 1.8s ease-in-out infinite; }
+.pick-steps i:nth-child(2) { animation-delay: 0.3s; }
+.pick-steps i:nth-child(3) { animation-delay: 0.6s; }
+#pick-text { min-height: 2.6em; max-width: 260px; }
+.pick-progress { list-style: none; margin: 8px 0 4px; padding: 0; display: flex; flex-direction: column; gap: 6px; width: 100%; max-width: 220px; text-align: left; }
+.pick-progress li { display: flex; align-items: center; gap: 10px; font-size: 0.88rem; color: var(--muted); transition: color 0.3s; }
+.pick-progress li::before {
+  content: ""; width: 18px; height: 18px; flex: none; border-radius: 50%;
+  border: 2px solid var(--line); box-sizing: border-box; transition: background 0.3s, border-color 0.3s;
+}
+.pick-progress li.now { color: var(--ink); font-weight: 700; }
+.pick-progress li.now::before { border-color: var(--mint); border-top-color: transparent; animation: pick-spin 0.9s linear infinite; }
+.pick-progress li.done { color: var(--mint-deep); }
+.pick-progress li.done::before {
+  border-color: var(--mint-deep); background: var(--mint-deep)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l2.5 2.5L12 5.5' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 12px no-repeat;
+}
+@keyframes pick-breathe { 50% { transform: scale(1.06); } }
+@keyframes pick-roll { 0%, 100% { transform: rotate(-12deg) translateY(0); } 50% { transform: rotate(14deg) translateY(-6px); } }
+@keyframes pick-step { 0%, 100% { opacity: 0.15; } 40% { opacity: 1; } }
+@keyframes pick-spin { to { transform: rotate(360deg); } }

@@ -1545,14 +1545,16 @@ function setView(view, follow = true) {
 }
 
 // ---------- 목적지 정하기 ----------
-async function setJourney(name, address, dest) {
+const routeUrl = (origin, dest) =>
+  `/api/route?from_lat=${origin.lat}&from_lon=${origin.lon}&to_lat=${dest.lat}&to_lon=${dest.lon}`;
+
+// ready: 🎲 뽑기처럼 길을 미리 찾아 둔 경우 { origin, route }
+async function setJourney(name, address, dest, ready = null) {
   closeModal("dest-modal");
   $("status").textContent = "가는 길을 찾는 중...";
-  const origin = await getPosition();
+  const origin = ready?.origin || (await getPosition());
   try {
-    const route = await api(
-      `/api/route?from_lat=${origin.lat}&from_lon=${origin.lon}&to_lat=${dest.lat}&to_lon=${dest.lon}`,
-    );
+    const route = ready?.route || (await api(routeUrl(origin, dest)));
     journey = { name, address, route, walked_m: 0, createdAt: Date.now() };
     path = buildPath(route.coordinates);
     saveJourney();
@@ -1605,17 +1607,29 @@ async function searchPlaces(event) {
 }
 
 // 🎲 명소 뽑기는 미리 하나 골라 두었다가, 누르면 바로 써요. (서버가 주변 명소를 찾는 데 몇 초 걸려서요)
-let nextPick = null; // { km, at, promise }
+// 명소를 찾은 다음 가는 길까지 미리 찾아 둬서, 누르면 거의 바로 출발해요.
+let nextPick = null; // { km, at, promise, found, routed }
 function prefetchAttraction() {
   if (travelMode !== "walk") return;
   const km = randomKm;
-  const promise = getPosition().then((pos) =>
-    api(`/api/attraction?lat=${pos.lat}&lon=${pos.lon}&km=${km}`),
-  );
-  promise.catch(() => {
-    if (nextPick?.promise === promise) nextPick = null;
+  const pick = { km, at: Date.now(), found: null, routed: null };
+  pick.promise = (async () => {
+    const origin = await getPosition();
+    const { destination } = await api(`/api/attraction?lat=${origin.lat}&lon=${origin.lon}&km=${km}`);
+    pick.found = destination;
+    pickProgress(pick);
+    let route = null;
+    try {
+      route = await api(routeUrl(origin, destination));
+    } catch {} // 길 찾기가 실패하면 출발할 때 한 번 더 물어봐요
+    pick.routed = true;
+    pickProgress(pick);
+    return { destination, origin, route };
+  })();
+  pick.promise.catch(() => {
+    if (nextPick === pick) nextPick = null;
   });
-  nextPick = { km, at: Date.now(), promise };
+  nextPick = pick;
 }
 
 const pickIsFresh = () => nextPick && nextPick.km === randomKm && Date.now() - nextPick.at < 5 * 60 * 1000;
@@ -1635,19 +1649,62 @@ async function searchFromPhone(q) {
     });
 }
 
+// ---------- 🎲 뽑는 동안의 로딩 창 ----------
+let showingPick = null; // 지금 로딩 창이 기다리는 뽑기
+function pickProgress(pick) {
+  if (pick !== showingPick) return;
+  const steps = { find: $("pick-step-find"), pick: $("pick-step-pick"), route: $("pick-step-route") };
+  // 지금 하고 있는 단계: 0 명소 찾기 → 2 길 그리기 (뽑기는 찾자마자 끝나요) → 3 다 됐어요
+  const now = pick.routed ? 3 : pick.found ? 2 : 0;
+  ["find", "pick", "route"].forEach((k, i) => {
+    steps[k].className = i < now ? "done" : i === now ? "now" : "";
+  });
+  if (pick.found) {
+    $("pick-title").textContent = `${pick.found.name}!`;
+    $("pick-text").textContent = `${pick.found.kind} · ${formatDistance(pick.found.distance_m)} 거리예요. 가는 길을 그리고 있어요`;
+  } else {
+    $("pick-title").textContent = "명소를 고르는 중이에요";
+    $("pick-text").textContent = `${pick.km}km 안의 볼거리를 살펴보고 있어요`;
+  }
+}
+function showPickLoading(pick) {
+  showingPick = pick;
+  pickProgress(pick);
+  $("pick-loading").hidden = false;
+}
+function hidePickLoading() {
+  showingPick = null;
+  $("pick-loading").hidden = true;
+}
+$("pick-cancel").addEventListener("click", hidePickLoading);
+$("pick-loading").addEventListener("click", (e) => {
+  if (e.target === $("pick-loading")) hidePickLoading();
+});
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
 async function randomDestination() {
   closeModal("dest-modal");
-  $("status").textContent = `🎲 ${randomKm}km 안의 명소를 고르는 중...`;
   if (!pickIsFresh()) prefetchAttraction();
-  const { promise } = nextPick;
+  const pick = nextPick;
   nextPick = null;
+  $("status").textContent = "";
+  showPickLoading(pick);
+  const shownAt = Date.now();
   try {
-    const d = (await promise).destination;
-    await setJourney(d.name, d.kind, d);
+    const { destination: d, origin, route } = await pick.promise;
+    // 이미 준비돼 있어도 '뽑았다'는 걸 볼 수 있게 아주 잠깐 보여 줘요
+    await sleep(Math.max(0, 700 - (Date.now() - shownAt)));
+    if (showingPick !== pick) return; // 그만두기를 눌렀어요
+    hidePickLoading();
+    await setJourney(d.name, d.kind, d, route ? { origin, route } : null);
   } catch {
+    if (showingPick !== pick) return;
+    hidePickLoading();
     $("status").textContent = "여행지를 고르지 못했어요. 잠시 후 다시 시도해 주세요.";
+  } finally {
+    setTimeout(prefetchAttraction, 1500); // 다음 뽑기도 미리 준비
   }
-  setTimeout(prefetchAttraction, 1500); // 다음 뽑기도 미리 준비
 }
 
 let picking = false;
