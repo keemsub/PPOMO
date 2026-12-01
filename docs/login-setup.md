@@ -1,6 +1,6 @@
 # 로그인과 데이터베이스 설정하기
 
-아래에서 `내주소`는 Render가 준 주소예요. 예: `https://pomotrip.onrender.com`
+아래에서 `내주소`는 Render가 준 주소예요. 예: `https://ppomo.onrender.com`
 키와 비밀값은 **채팅이나 코드에 붙여 넣지 말고**, Render 화면에만 넣어 주세요.
 
 Render에 값 넣는 곳: Render 대시보드 → pomotrip 서비스 → 왼쪽 **Environment** → 해당 이름 옆 값 입력 → **Save Changes** (자동으로 다시 배포돼요)

@@ -42,7 +42,7 @@ class Settings(BaseSettings):
     android_sha256: str = ""
 
     # ---- 웹사이트 운영 ----
-    # 사이트 대표 주소 (예: https://pomotrip.onrender.com). 비우면 접속한 주소를 써요.
+    # 사이트 대표 주소 (예: https://ppomo.onrender.com). 비우면 접속한 주소를 써요.
     site_url: str = ""
     # 무료 방문 통계 GoatCounter의 코드 (https://코드.goatcounter.com). 비우면 통계를 안 모아요.
     goatcounter_code: str = ""
