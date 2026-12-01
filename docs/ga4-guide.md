@@ -54,7 +54,9 @@ GA4는 기본으로 자세한 데이터를 **2개월만** 보관해요. 길게 �
 | `focus_complete` | 집중을 끝까지 마침 | `minutes`, `mode`, `arrived`(목적지 도착 여부) |
 | `random_landmark` | 🎲 랜덤 여행지 뽑기 | |
 | `shop_view` | 상점 상품 창 열기 | `item`(상품) |
-| `buy_start`, `buy_done` | 꾸미기 아이템 결제 시작 / 완료 | `item` |
+| `buy_start`, `buy_done` | 한정 배경 결제 시작 / 완료 | `item` |
+| `friend_join` | 🐾 코인으로 새 친구를 데려옴 | `item` (친구 id) |
+| `friend_grow` | 친구가 다음 단계로 자람 | `item` (친구 id-단계) |
 | `ad_start`, `ad_done` | 보상형 광고 시작 / 끝까지 봄 | |
 
 `minutes`, `mode`, `item` 별로 나눠 보고 싶으면 ⚙️ 관리 → **맞춤 정의** → **맞춤 측정기준 만들기**에서

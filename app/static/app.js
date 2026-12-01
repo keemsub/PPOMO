@@ -7,31 +7,6 @@ const FALLBACK = { lat: 37.5665, lon: 126.978 }; // 위치 권한이 없을 때:
 const MS_PER_MINUTE = new URLSearchParams(location.search).has("fast") ? 1000 : 60000;
 let WALK_KMH = 4.5; // 서버 설정(/api/config)으로 덮어써요
 
-const CHARACTERS = [
-  // 뽀모트립 대표 캐릭터 (그림은 pets.js의 saerok)
-  { id: "saerok", emoji: "🌱", name: T("새록이"), line: T("걸을수록 새싹이 자라요") },
-  { id: "turtle", emoji: "🐢", name: T("거북이"), line: T("느려도 끝까지 가요") },
-  { id: "snail", emoji: "🐌", name: T("달팽이"), line: T("한 걸음씩, 천천히") },
-  { id: "penguin", emoji: "🐧", name: T("펭귄"), line: T("뒤뚱뒤뚱 산책 중") },
-  { id: "cat", emoji: "🐈", name: T("고양이"), line: T("골목 구석구석 탐험가") },
-  { id: "dog", emoji: "🐕", name: T("강아지"), line: T("신나서 앞장서요") },
-  { id: "rabbit", emoji: "🐇", name: T("토끼"), line: T("깡총깡총 가볍게") },
-  { id: "hedgehog", emoji: "🦔", name: T("고슴도치"), line: T("조용히 꾸준히") },
-  { id: "duck", emoji: "🦆", name: T("오리"), line: T("물가를 좋아해요") },
-  { id: "chick", emoji: "🐥", name: T("병아리"), line: T("삐약삐약 졸졸 따라가요") },
-  { id: "hamster", emoji: "🐹", name: T("햄스터"), line: T("볼 빵빵, 간식 챙겼어요") },
-  { id: "squirrel", emoji: "🐿️", name: T("다람쥐"), line: T("도토리 찾으며 가요") },
-  { id: "fox", emoji: "🦊", name: T("여우"), line: T("지름길을 알고 있어요") },
-  { id: "bear", emoji: "🐻", name: T("곰"), line: T("든든하게 같이 걸어요") },
-  { id: "panda", emoji: "🐼", name: T("판다"), line: T("대나무 숲까지 느긋하게") },
-  { id: "koala", emoji: "🐨", name: T("코알라"), line: T("졸려도 꼭 붙어 가요") },
-  { id: "otter", emoji: "🦦", name: T("수달"), line: T("냇가에서 쉬어 가요") },
-  { id: "sloth", emoji: "🦥", name: T("나무늘보"), line: T("세상에서 제일 느긋하게") },
-  { id: "frog", emoji: "🐸", name: T("개구리"), line: T("폴짝폴짝 신나게") },
-  { id: "unicorn", emoji: "🦄", name: T("유니콘"), line: T("반짝반짝 꿈길을 걸어요") },
-  { id: "dino", emoji: "🦕", name: T("공룡"), line: T("쿵쿵, 큰 걸음으로") },
-];
-
 // 'cute'는 직접 만든 단순한 지도예요 (app/static/map/cute.json): 파스텔 색, 큰 길만, 도시 이름만.
 const MAP_STYLES = [
   { id: "cute", name: T("귀여운"), url: "/static/map/cute.json", pitch: 40 },
@@ -81,7 +56,6 @@ const store = {
   },
 };
 
-let character = CHARACTERS.find((c) => c.id === store.get("character", "saerok")) || CHARACTERS[0];
 let styleIndex = Math.max(0, MAP_STYLES.findIndex((s) => s.id === store.get("mapLook", "cute")));
 // 걷기(walk)·비행기(fly)·기차(train)는 여정을 따로 저장해요. 바꿔도 다른 쪽 진행은 그대로예요.
 const FLIGHTS = JSON.parse($("flight-catalog").textContent);
@@ -105,48 +79,28 @@ const keepGoingText = () =>
 const PRESET_MINUTES = [25, 50];
 const clampMinutes = (m) => Math.min(180, Math.max(1, Math.round(Number(m) || 25)));
 let minutes = clampMinutes(store.get("minutes", 25));
-// ---------- 나만의 아바타 (아이템 목록은 서버의 app/avatar.py) ----------
-const CATALOG = JSON.parse($("avatar-catalog").textContent);
-const ITEMS = Object.fromEntries(CATALOG.items.map((i) => [i.id, i]));
+// ---------- 내 친구: 메인 캐릭터와 성장 (목록·규칙은 서버의 app/friends.py, 그림은 friends.js) ----------
+const CATALOG = JSON.parse($("friends-catalog").textContent);
+const CHARACTERS = CATALOG.friends;
+const BACKGROUNDS = Object.fromEntries(CATALOG.backgrounds.map((b) => [b.id, b]));
+const GROWTH = CATALOG.growth_minutes; // 이만큼(분) 같이 집중하면 다음 단계
 const SLOTS = [
+  { id: "friends", name: T("친구") },
+  { id: "color", name: T("배경") },
   { id: "shop", name: T("❄️ 한정") },
-  { id: "hair", name: T("머리") },
-  { id: "top", name: T("옷") },
-  { id: "hat", name: T("모자") },
-  { id: "face", name: T("얼굴") },
-  { id: "neck", name: T("목") },
-  { id: "bag", name: T("가방") },
-  { id: "color", name: T("색") },
 ];
-const DEFAULT_OUTFIT = {
-  hair: "hair-short",
-  top: "top-tee",
-  hat: null,
-  face: null,
-  neck: null,
-  bag: null,
-  color: "color-mint",
-  skin: CATALOG.skin_tones[1],
-  hairColor: CATALOG.hair_colors[0],
-  topColor: CATALOG.top_colors[0],
-};
-// 저장된 옷차림 중 지금 목록에 없는 값은 기본값으로 돌려놔요.
+// 데려온 친구들 (새록이는 처음부터 함께)
+let friendsOwned = store.get("friendsOwned", ["saerok"]);
+if (!friendsOwned.includes("saerok")) friendsOwned = ["saerok", ...friendsOwned];
+// 코인·선물로 모은 배경
 let owned = store.get("owned", []);
-// 돈으로 산 아이템 (진짜 목록은 서버에 있고, 여기는 빨리 보여주려고 기억해 둔 것)
+// 돈으로 산 배경 (진짜 목록은 서버에 있고, 여기는 빨리 보여주려고 기억해 둔 것)
 let paidOwned = store.get("paidItems", []);
-function cleanOutfit(saved) {
-  const o = { ...DEFAULT_OUTFIT, ...(saved || {}) };
-  for (const slot of ["hair", "top", "hat", "face", "neck", "bag", "color"]) {
-    if (o[slot] !== null && ITEMS[o[slot]]?.slot !== slot) o[slot] = DEFAULT_OUTFIT[slot];
-    // 산 적 없는 시즌 아이템, 받은 적 없는 선물은 벗겨요 (로그아웃했을 때 등)
-    else if (o[slot] !== null && !hasItem(ITEMS[o[slot]])) o[slot] = DEFAULT_OUTFIT[slot];
-  }
-  if (!CATALOG.skin_tones.includes(o.skin)) o.skin = DEFAULT_OUTFIT.skin;
-  if (!CATALOG.hair_colors.includes(o.hairColor)) o.hairColor = DEFAULT_OUTFIT.hairColor;
-  if (!CATALOG.top_colors.includes(o.topColor)) o.topColor = DEFAULT_OUTFIT.topColor;
-  return o;
-}
-let outfit = cleanOutfit(store.get("outfit", {}));
+const hasFriend = (f) => CATALOG.all_free || f.price === 0 || friendsOwned.includes(f.id);
+let character = CHARACTERS.find((c) => c.id === store.get("character", "saerok") && hasFriend(c)) || CHARACTERS[0];
+// 예전 아바타의 배경색(outfit.color)을 이어받아요
+let background = store.get("background", store.get("outfit", {})?.color || "color-mint");
+if (!BACKGROUNDS[background] || !hasItem(BACKGROUNDS[background])) background = "color-mint";
 let coins = store.get("coins", null);
 if (coins === null) {
   // 처음 만난 날: 지금까지 걸은 거리만큼 코인을 선물해요.
@@ -154,7 +108,22 @@ if (coins === null) {
   coins = Math.floor(meters / CATALOG.meters_per_coin);
   store.set("coins", coins, { sync: false });
 }
-let closetSlot = "hair";
+// 친구마다 같이 집중한 시간(분)과 걸은 거리(m). 처음이면 지금까지의 기록을 새록이에게 줘요.
+let growth = store.get("growth", null);
+if (growth === null) {
+  const days = store.keys("day:").map((k) => store.get(k, {}));
+  growth = {
+    saerok: {
+      minutes: days.reduce((sum, d) => sum + (d.minutes || 0), 0),
+      meters: days.reduce((sum, d) => sum + (d.meters || 0), 0),
+    },
+  };
+  store.set("growth", growth, { sync: false });
+}
+const growthOf = (id) => growth[id] || { minutes: 0, meters: 0 };
+const stageFor = (min) => GROWTH.reduce((st, need, i) => (min >= need ? i : st), 0);
+const stageOf = (id) => stageFor(growthOf(id).minutes);
+let closetSlot = "friends";
 
 let me = null; // 로그인 정보 (/api/me)
 let syncTimer = null;
@@ -1110,19 +1079,21 @@ function renderToday() {
   $("stat-sessions").textContent = T("{n}번", { n: today.sessions ?? Math.round(today.minutes / 25) });
 }
 
-// 지금은 코인 아이템이 모두 무료예요 (app/avatar.py의 ALL_ITEMS_FREE). 끄면 코인으로 사는 방식으로 돌아가요.
-// 시즌 한정(원으로 사는 것)과 쉬는 시간 선물은 따로 가져야 입을 수 있어요.
+// 배경: 코인 배경은 코인으로, 시즌 한정(원으로 사는 것)과 쉬는 시간 선물은 따로 가져야 써요.
+// app/friends.py의 ALL_ITEMS_FREE를 켜면 코인 배경과 친구를 모두 무료로 쓸 수 있어요.
 function hasItem(item) {
   if (item.krw > 0) return paidOwned.includes(item.id);
   if (item.gift) return owned.includes(item.id);
-  return CATALOG.all_free || (item.price === 0 && !item.premium) || owned.includes(item.id);
+  return CATALOG.all_free || item.price === 0 || owned.includes(item.id);
 }
 
-// 사람 아바타(SVG)를 그리고, 같이 걷는 친구(동물)를 발치에 둬요. 크기는 글자 크기(em)를 따라가요.
+const friendArt = (id, stage = stageOf(id)) => Friends.svg(id, stage);
+const stageName = (f, stage = stageOf(f.id)) => f.stages[stage];
+
+// 메인 캐릭터를 그려요. 크기는 글자 크기(em)를 따라가요.
 function paintFigure(el) {
   el.classList.add("figure");
   if (el.classList.contains("walker-body") && flying()) {
-    el.classList.add("figure");
     el.innerHTML = '<span class="plane-wrap"><span class="trail"></span><span class="plane">✈️</span></span>';
     return;
   }
@@ -1130,24 +1101,13 @@ function paintFigure(el) {
     el.innerHTML = '<span class="train-car">🚄</span>';
     return;
   }
-  const back = el.classList.contains("walker-body") && streetOn();
-  el.innerHTML = `${Avatar.svg(outfit, { back })}<span class="fig-pet"></span>`;
-  Pets.paint(el.querySelector(".fig-pet"), character, petStage);
-}
-
-// 새록이의 새싹 단계: 0 새싹 → 1 봉오리 (집중 절반을 넘기면) → 2 꽃 (집중을 마치면)
-let petStage = 0;
-function setPetStage(stage) {
-  if (stage === petStage) return;
-  petStage = stage;
-  if (character.id === "saerok") renderCharacter();
+  el.innerHTML = friendArt(character.id);
 }
 
 function renderCharacter() {
-  const color = ITEMS[outfit.color]?.icon || "#e2f5ea";
   for (const id of ["hero-avatar", "closet-preview"]) {
     const box = $(id);
-    box.style.setProperty("--av-color", color);
+    paintBackground(box, background);
     box.innerHTML = '<span class="hero-char"></span>';
     paintFigure(box.firstChild);
   }
@@ -1155,13 +1115,53 @@ function renderCharacter() {
   $("coin-count").textContent = coins.toLocaleString();
 }
 
-const PALETTES = [
-  { key: "skin", name: T("피부"), colors: CATALOG.skin_tones },
-  { key: "hairColor", name: T("머리색"), colors: CATALOG.hair_colors },
-  { key: "topColor", name: T("옷 색"), colors: CATALOG.top_colors },
-];
+// 배경색과 무늬(눈송이 등)를 칠해요
+function paintBackground(el, id) {
+  const bg = BACKGROUNDS[id] || BACKGROUNDS["color-mint"];
+  el.style.setProperty("--av-color", bg.color);
+  el.classList.add("pattern-host");
+  if (bg.pattern) el.dataset.pattern = bg.pattern;
+  else delete el.dataset.pattern;
+}
+const swatchHTML = (id) => `<span class="swatch"${BACKGROUNDS[id]?.pattern ? ` data-pattern="${BACKGROUNDS[id].pattern}"` : ""} style="--av-color:${BACKGROUNDS[id]?.color}"></span>`;
+
+// 다음 단계까지 얼마나 왔는지 (0~1)와 남은 분
+function growthProgress(id) {
+  const min = growthOf(id).minutes;
+  const stage = stageFor(min);
+  if (stage >= GROWTH.length - 1) return { stage, pct: 1, left: 0 };
+  const from = GROWTH[stage];
+  const to = GROWTH[stage + 1];
+  return { stage, pct: (min - from) / (to - from), left: Math.ceil(to - min) };
+}
+
+function renderGrowth() {
+  const f = character;
+  const g = growthOf(f.id);
+  const { stage, pct, left } = growthProgress(f.id);
+  $("grow-name").textContent = f.name;
+  $("grow-stage").textContent = T("{n}단계 · {stage}", { n: stage + 1, stage: stageName(f, stage) });
+  $("grow-fill").style.width = `${Math.round(pct * 100)}%`;
+  $("grow-next").textContent =
+    stage >= GROWTH.length - 1
+      ? T("다 자랐어요! 앞으로도 함께 걸어요")
+      : T("다음 단계 '{next}'까지 {time}", { next: stageName(f, stage + 1), time: formatMinutes(left) });
+  $("grow-total").textContent = T("같이 집중 {time} · 걸은 거리 {dist}", { time: formatMinutes(Math.round(g.minutes)), dist: formatDistance(g.meters) });
+  // 자라는 단계 미리보기: 아직 안 된 단계는 흐리게
+  const steps = $("grow-steps");
+  steps.innerHTML = "";
+  GROWTH.forEach((need, i) => {
+    const step = document.createElement("div");
+    step.className = `grow-step${i <= stage ? " reached" : ""}${i === stage ? " now" : ""}`;
+    step.innerHTML = `<span class="grow-step-art">${friendArt(f.id, i)}</span><span class="grow-step-name"></span><span class="grow-step-need"></span>`;
+    step.querySelector(".grow-step-name").textContent = stageName(f, i);
+    step.querySelector(".grow-step-need").textContent = i === 0 ? T("처음") : formatMinutes(need);
+    steps.appendChild(step);
+  });
+}
 
 function renderCloset() {
+  renderGrowth();
   $("closet-coins").textContent = coins.toLocaleString();
   $("closet-free").hidden = !CATALOG.all_free;
   const tabs = $("slot-tabs");
@@ -1176,85 +1176,85 @@ function renderCloset() {
     });
     tabs.appendChild(btn);
   }
-
-  // '색' 칸: 피부·머리색·옷 색은 코인 없이 마음대로 골라요.
-  const palette = $("palette");
-  palette.innerHTML = "";
-  palette.hidden = closetSlot !== "color";
-  if (closetSlot === "color") {
-    for (const p of PALETTES) {
-      const row = document.createElement("div");
-      row.className = "palette-row";
-      row.innerHTML = '<span class="palette-name"></span><div class="swatches"></div>';
-      row.querySelector(".palette-name").textContent = p.name;
-      for (const c of p.colors) {
-        const sw = document.createElement("button");
-        sw.className = `swatch-btn${outfit[p.key] === c ? " active" : ""}`;
-        sw.style.background = c;
-        sw.setAttribute("aria-label", `${p.name} ${c}`);
-        sw.addEventListener("click", () => {
-          outfit = { ...outfit, [p.key]: c };
-          store.set("outfit", outfit);
-          renderCharacter();
-          renderCloset();
-        });
-        row.querySelector(".swatches").appendChild(sw);
-      }
-      palette.appendChild(row);
-    }
-  }
+  $("closet-hint").textContent = {
+    friends: T("친구마다 같이 집중한 시간만큼 따로 자라요. 새 친구는 🐾 코인으로 데려와요."),
+    color: T("캐릭터 뒤 동그라미 색이에요."),
+    shop: T("겨울에만 만나는 배경이에요. 한 번 사면 계속 써요."),
+  }[closetSlot];
 
   const grid = $("item-grid");
   grid.innerHTML = "";
+  grid.classList.toggle("friends", closetSlot === "friends");
   $("shop-banner").hidden = closetSlot !== "shop";
   if (closetSlot === "shop") renderShopBanner();
-  const items = closetSlot === "shop" ? CATALOG.items.filter((i) => i.krw > 0) : CATALOG.items.filter((i) => i.slot === closetSlot);
-  if (["hat", "face", "neck", "bag"].includes(closetSlot)) {
-    items.unshift({ id: null, slot: closetSlot, name: T("없음"), icon: "", price: 0 });
+  if (closetSlot === "friends") {
+    for (const f of CHARACTERS) {
+      const mine = hasFriend(f);
+      const now = f.id === character.id;
+      const btn = document.createElement("button");
+      btn.dataset.id = f.id;
+      btn.className = `item friend${now ? " active" : ""}${mine ? "" : " locked"}`;
+      btn.innerHTML = '<span class="item-icon friend-art"></span><span class="name"></span><span class="tag"></span>';
+      btn.querySelector(".item-icon").innerHTML = friendArt(f.id, mine ? stageOf(f.id) : 0);
+      btn.querySelector(".name").textContent = f.name;
+      btn.querySelector(".tag").textContent = now
+        ? T("함께해요")
+        : mine
+          ? T("{n}단계", { n: stageOf(f.id) + 1 })
+          : `🐾 ${f.price}`;
+      btn.addEventListener("click", () => chooseFriend(f, mine));
+      grid.appendChild(btn);
+    }
+    return;
   }
+  const items = CATALOG.backgrounds.filter((b) => (closetSlot === "shop" ? b.krw > 0 : !b.krw));
   for (const item of items) {
     const btn = document.createElement("button");
-    btn.dataset.id = item.id ?? "";
-    const worn = outfit[item.slot] === item.id;
-    const mine = item.id === null || hasItem(item);
-    btn.className = `item${worn ? " active" : ""}${mine ? "" : " locked"}${item.premium ? " premium" : ""}${item.krw ? " paid" : ""}${item.gift ? " gift" : ""}`;
-    btn.innerHTML = '<span class="item-icon"></span><span class="name"></span><span class="tag"></span>';
-    const icon = btn.querySelector(".item-icon");
-    if (item.slot === "color") {
-      icon.classList.add("swatch");
-      icon.style.background = item.icon;
-    } else {
-      // 지금 모습에 이 아이템을 입혀 본 미리보기
-      icon.classList.add("try-on");
-      icon.innerHTML = Avatar.svg({ ...outfit, [item.slot]: item.id });
-    }
+    btn.dataset.id = item.id;
+    const worn = background === item.id;
+    const mine = hasItem(item);
+    btn.className = `item${worn ? " active" : ""}${mine ? "" : " locked"}${item.krw ? " paid" : ""}${item.gift ? " gift" : ""}`;
+    btn.innerHTML = '<span class="item-icon swatch"></span><span class="name"></span><span class="tag"></span>';
+    paintBackground(btn.querySelector(".item-icon"), item.id);
     btn.querySelector(".name").textContent = item.name;
     btn.querySelector(".tag").textContent = worn
-      ? T("착용 중")
+      ? T("쓰는 중")
       : mine
-        ? T("입기")
+        ? T("고르기")
         : item.krw
           ? won(item.krw)
           : item.gift
             ? T("🎁 선물")
-            : item.premium
-              ? T("곧 만나요")
-              : `🐾 ${item.price}`;
+            : `🐾 ${item.price}`;
     btn.addEventListener("click", () => chooseItem(item, mine));
     grid.appendChild(btn);
   }
+}
+
+function chooseFriend(f, mine) {
+  if (!mine) {
+    if (coins < f.price) return flash(f.id, T("🐾 {n}개 더", { n: f.price - coins }));
+    coins -= f.price;
+    friendsOwned = [...friendsOwned, f.id];
+    store.set("coins", coins);
+    store.set("friendsOwned", friendsOwned);
+    confetti([f.emoji, "✨", "🐾"]);
+    track(`friend-join/${f.id}`);
+  }
+  character = f;
+  store.set("character", f.id);
+  renderCharacter();
+  renderCloset();
+  renderJourney();
+  $("status").textContent = `${f.emoji} ${f.line}`;
 }
 
 function chooseItem(item, mine) {
   if (!mine) {
     if (item.krw) return openBuy(`item:${item.id}`);
     if (item.gift) {
-      $("status").textContent = T("{icon} {name} 집중을 마친 뒤 쉬는 시간에 받을 수 있는 선물이에요", { icon: iconOf(item), name: item.name + josa(item.name, "은", "는") });
+      $("status").textContent = T("🎨 {name} 집중을 마친 뒤 쉬는 시간에 받을 수 있는 선물이에요", { name: item.name + josa(item.name, "은", "는") });
       return flash(item.id, T("쉬는 시간에 🎁"));
-    }
-    if (item.premium) {
-      $("status").textContent = T("{icon} {name} 특별 아이템이라 곧 만나요!", { icon: iconOf(item), name: item.name + josa(item.name, "은", "는") });
-      return flash(item.id, T("곧 만나요"));
     }
     if (coins < item.price) {
       return flash(item.id, T("🐾 {n}개 더", { n: item.price - coins }));
@@ -1263,21 +1263,23 @@ function chooseItem(item, mine) {
     owned = [...owned, item.id];
     store.set("coins", coins);
     store.set("owned", owned);
-    confetti([item.icon.startsWith("#") ? "🐾" : item.icon, "✨", "🐾"]);
+    confetti(["🎨", "✨", "🐾"]);
   }
-  outfit = { ...outfit, [item.slot]: item.id };
-  store.set("outfit", outfit);
-  renderCharacter();
+  setBackground(item.id);
   renderCloset();
 }
 
-// ---------- 상점 (시즌 한정 아이템) ----------
-// 상품과 가격은 서버(app/shop.py)가 정해요. 결제를 마치면 아이템이 계정에 남아요.
+function setBackground(id) {
+  background = id;
+  store.set("background", id);
+  renderCharacter();
+}
+
+// ---------- 상점 (시즌 한정 배경) ----------
+// 상품과 가격은 서버(app/shop.py)가 정해요. 결제를 마치면 배경이 계정에 남아요.
 let shop = null;
 let buying = null; // 지금 사려는 상품
 const won = (n) => T("{n}원", { n: n.toLocaleString() });
-// 배경색 아이템은 icon이 색 코드라서 글자로 보여줄 땐 🎨로 바꿔요.
-const iconOf = (item) => (item?.slot === "color" ? "🎨" : item?.icon || "");
 
 // 방문 통계(GoatCounter, 구글 애널리틱스)를 켜 두었다면 주요 행동 횟수를 세요. 개인 정보는 안 보내요.
 // 이름은 "buy-done/상품" 처럼 써요. GA4에는 buy_done 이벤트 + item=상품 으로 가요.
@@ -1331,26 +1333,13 @@ function renderShopBanner() {
   const mine = bundle.items.every((id) => paidOwned.includes(id));
   box.innerHTML =
     '<div class="bundle-art"></div><div class="bundle-body"><p class="bundle-name"></p><p class="bundle-note"></p></div><button class="bundle-buy"></button>';
-  box.querySelector(".bundle-art").innerHTML = Avatar.svg(previewOutfit(bundle.items));
+  box.querySelector(".bundle-art").innerHTML = bundle.items.map(swatchHTML).join("");
   box.querySelector(".bundle-name").textContent = `${bundle.icon} ${T(bundle.name)}`;
   box.querySelector(".bundle-note").textContent = T(bundle.note, bundle.note_vars);
   const btn = box.querySelector(".bundle-buy");
   btn.textContent = mine ? T("모두 가졌어요") : won(bundle.krw);
   btn.disabled = mine;
   btn.addEventListener("click", () => openBuy(bundle.id));
-}
-
-// 상품 아이템을 지금 모습에 입혀 본 모습 (같은 칸에 여러 개면 처음 것만)
-function previewOutfit(itemIds) {
-  const o = { ...outfit };
-  const done = new Set();
-  for (const id of itemIds) {
-    const item = ITEMS[id];
-    if (!item || item.slot === "color" || done.has(item.slot)) continue;
-    o[item.slot] = id;
-    done.add(item.slot);
-  }
-  return o;
 }
 
 function openBuy(productId) {
@@ -1362,15 +1351,16 @@ function openBuy(productId) {
   }
   buying = product;
   track(`shop-view/${product.id}`);
-  const color = product.items.map((id) => ITEMS[id]).find((i) => i?.slot === "color");
+  // 산 배경 위에 지금 친구를 올려 미리 보여줘요
   const art = $("buy-art");
-  art.style.setProperty("--av-color", color ? color.icon : ITEMS[outfit.color]?.icon || "#e2f5ea");
-  art.innerHTML = Avatar.svg(previewOutfit(product.items));
+  paintBackground(art, product.items[0]);
+  art.innerHTML = friendArt(character.id);
   $("buy-season").textContent = product.season_name ? `❄️ ${T(product.season_name)}` : "";
   $("buy-name").textContent = `${product.icon} ${T(product.name)}`;
   $("buy-note").textContent =
-    (product.note && T(product.note, product.note_vars)) || T("한 번 사면 계속 입을 수 있어요. 휴대폰을 바꿔도 계정에 남아요.");
-  $("buy-items").textContent = product.items.length > 1 ? product.items.map((id) => iconOf(ITEMS[id])).join(" ") : "";
+    (product.note && T(product.note, product.note_vars)) || T("한 번 사면 계속 쓸 수 있어요. 휴대폰을 바꿔도 계정에 남아요.");
+  $("buy-items").innerHTML =
+    product.items.length > 1 ? product.items.map(swatchHTML).join("") : "";
   $("buy-test").hidden = !shop.payments.test_mode;
   $("buy-error").hidden = true;
   const loggedIn = Boolean(me?.user);
@@ -1386,7 +1376,7 @@ function openBuy(productId) {
       if (button) links.appendChild(button);
     }
     $("buy-login-text").textContent = me?.providers?.length
-      ? T("산 아이템은 계정에 저장돼요. 먼저 로그인해 주세요.")
+      ? T("산 배경은 계정에 저장돼요. 먼저 로그인해 주세요.")
       : T("로그인이 아직 준비되지 않아 지금은 살 수 없어요.");
   }
   openModal("buy-modal");
@@ -1411,12 +1401,8 @@ async function confirmBuy() {
     return;
   }
   track(`buy-done/${product.id}`);
-  outfit = { ...outfit, ...previewOutfit(product.items) };
-  const color = product.items.map((id) => ITEMS[id]).find((i) => i?.slot === "color");
-  if (color && product.items.length === 1) outfit.color = color.id;
-  store.set("outfit", outfit);
+  setBackground(product.items[0]);
   closeModal("buy-modal");
-  renderCharacter();
   renderCloset();
   confetti([product.icon, "❄️", "✨"]);
   $("status").textContent = T("{name} 갖게 됐어요. 고마워요!", { name: T(product.name) + josa(product.name, "을", "를") });
@@ -1448,7 +1434,7 @@ function renderGiftCard() {
     return;
   }
   $("gift-title").textContent = T("쉬는 동안 선물 상자 열기");
-  $("gift-text").textContent = T("짧은 광고를 보면 꾸미기 선물을 하나 받아요 · 오늘 {n}번 남았어요", { n: left });
+  $("gift-text").textContent = T("짧은 광고를 보면 배경 선물을 하나 받아요 · 오늘 {n}번 남았어요", { n: left });
   $("gift-watch").hidden = false;
   $("gift-watch").disabled = false;
 }
@@ -1464,7 +1450,7 @@ async function watchGiftAd() {
   }
   track("ad-done");
   store.set("adDay", { date: todayKey(), count: adsWatchedToday() + 1 }, { sync: false });
-  const pool = CATALOG.items.filter((i) => i.gift && !owned.includes(i.id));
+  const pool = CATALOG.backgrounds.filter((i) => i.gift && !owned.includes(i.id));
   const card = $("done-gift");
   card.classList.add("opened");
   $("gift-watch").hidden = true;
@@ -1472,29 +1458,22 @@ async function watchGiftAd() {
     const item = pool[Math.floor(Math.random() * pool.length)];
     owned = [...owned, item.id];
     store.set("owned", owned);
-    $("gift-art").innerHTML = "";
-    if (item.slot === "color") {
-      $("gift-art").innerHTML = `<span class="swatch" style="background:${item.icon}"></span>`;
-    } else {
-      $("gift-art").innerHTML = Avatar.svg({ ...outfit, [item.slot]: item.id });
-    }
-    $("gift-title").textContent = T("{icon} {name} 받았어요!", { icon: iconOf(item), name: item.name + josa(item.name, "을", "를") });
-    $("gift-text").textContent = T("꾸미기에서 언제든 입을 수 있어요.");
+    $("gift-art").innerHTML = swatchHTML(item.id);
+    $("gift-title").textContent = T("🎨 {name} 배경을 받았어요!", { name: item.name });
+    $("gift-text").textContent = T("내 친구 → 배경에서 언제든 바꿀 수 있어요.");
     $("gift-wear").hidden = false;
     $("gift-wear").onclick = () => {
-      outfit = { ...outfit, [item.slot]: item.id };
-      store.set("outfit", outfit);
-      renderCharacter();
+      setBackground(item.id);
       $("gift-wear").hidden = true;
-      $("gift-text").textContent = T("입었어요. 잘 어울려요!");
+      $("gift-text").textContent = T("바꿨어요. 잘 어울려요!");
     };
-    confetti([iconOf(item), "🎁", "✨"]);
+    confetti(["🎨", "🎁", "✨"]);
   } else {
     coins += CATALOG.gift_coins;
     store.set("coins", coins);
     renderCharacter();
     $("gift-title").textContent = T("🐾 발자국 코인 +{n}", { n: CATALOG.gift_coins });
-    $("gift-text").textContent = T("선물 아이템을 모두 모아서 코인으로 드렸어요.");
+    $("gift-text").textContent = T("선물 배경을 모두 모아서 코인으로 드렸어요.");
     confetti(["🐾", "🎁", "✨"]);
   }
 }
@@ -1795,7 +1774,6 @@ function start() {
     durationMs: minutes * MS_PER_MINUTE,
     remainingMs: minutes * MS_PER_MINUTE,
   };
-  setPetStage(0);
   $("status").textContent = flying()
     ? T("✈️ {name}행 비행기가 이륙했어요! 안전벨트를 매 주세요", { name: journey.name })
     : riding()
@@ -1835,7 +1813,6 @@ function stop() {
   ticker = null; // 멈춘 동안 캐릭터도 제자리에 있도록
   session = null;
   setMode("idle");
-  setPetStage(0);
   drawJourney();
   resetClock();
   document.title = "Pomotrip";
@@ -1878,8 +1855,34 @@ function tick() {
   $("ring-fill").style.strokeDashoffset = RING * (1 - progress);
   document.title = `${clock} · Pomotrip`;
 
-  setPetStage(progress >= 0.5 ? 1 : 0);
   if (session.remainingMs <= 0) finish();
+}
+
+// 같이 집중한 시간과 걸은 거리를 지금 친구에게 쌓아요. 단계가 올라가면 새 단계 번호를 돌려줘요.
+function growFriend(min, meters) {
+  const before = stageOf(character.id);
+  const g = growthOf(character.id);
+  growth = { ...growth, [character.id]: { minutes: g.minutes + min, meters: Math.round(g.meters + meters) } };
+  store.set("growth", growth);
+  const after = stageOf(character.id);
+  if (after > before) track(`friend-grow/${character.id}-${after}`);
+  return after > before ? after : null;
+}
+
+// 쉬는 화면: 친구가 얼마나 자랐는지 (단계가 올라가면 크게 축하)
+function renderDoneGrowth(grew, min) {
+  const box = $("done-grow");
+  const { stage, pct, left } = growthProgress(character.id);
+  box.hidden = false;
+  box.classList.toggle("levelup", grew !== null);
+  $("done-grow-art").innerHTML = friendArt(character.id);
+  $("done-grow-fill").style.width = `${Math.round(pct * 100)}%`;
+  $("done-grow-text").textContent =
+    grew !== null
+      ? T("🎉 {who} '{stage}' 단계가 됐어요!", { who: iga(character.name), stage: stageName(character, stage) })
+      : stage >= GROWTH.length - 1
+        ? T("🌱 {name} +{time} · 다 자랐어요", { name: character.name, time: formatMinutes(min) })
+        : T("🌱 {name} +{time} · 다음 단계까지 {left}", { name: character.name, time: formatMinutes(min), left: formatMinutes(left) });
 }
 
 function finish() {
@@ -1890,7 +1893,6 @@ function finish() {
   saveJourney();
   session = null;
   setMode("idle");
-  setPetStage(2); // 집중을 마치면 새록이 머리에 꽃이 피어요
 
   const dayKey = `day:${new Date().toLocaleDateString("sv-SE")}`;
   const today = store.get(dayKey, { minutes: 0, meters: 0, sessions: 0 });
@@ -1898,6 +1900,7 @@ function finish() {
   today.minutes += minutes;
   if (!riding()) today.meters += Math.round(walked);
   store.set(dayKey, today);
+  const grew = growFriend(minutes, riding() ? 0 : walked);
 
   const arrived = journey.walked_m >= journey.route.distance_m - 1;
   track("focus-complete", { minutes, mode: travelMode, arrived });
@@ -1923,12 +1926,13 @@ function finish() {
       : T(flying() ? "{name}까지 {time} 남았어요. 쉬고 나서 이어서 날아요." : "{name}까지 {time} 남았어요. 쉬고 나서 이어서 달려요.", { name: journey.name, time: formatMinutes(Math.ceil(left / speedPerMin())) });
   } else {
     if (arrived) $("done-emoji").textContent = "🏁";
-    else Pets.paint($("done-emoji"), character, 2);
+    else $("done-emoji").innerHTML = friendArt(character.id);
     $("done-title").textContent = arrived ? T("{name} 도착!", { name: journey.name }) : T("{dist} 걸었어요!", { dist: formatDistance(walked) });
     $("done-text").textContent = arrived
       ? T("{who} 함께 {dist}를 걸어왔어요. 정말 수고했어요.", { who: wagwa(character.name), dist: formatDistance(journey.route.distance_m) })
       : T("{name}까지 {dist} 남았어요. 쉬고 나서 이어 걸어요.", { name: journey.name, dist: formatDistance(left) });
   }
+  renderDoneGrowth(grew, minutes);
   showPlaceCard(arrived ? journey : null, end);
   renderGiftCard();
 
@@ -1939,9 +1943,11 @@ function finish() {
     map.flyTo({ center: path.coords.at(-1), zoom: flying() ? 10.5 : 13, pitch: 40, bearing: 0, duration: 5000 });
   }
   confetti(
-    riding()
-      ? arrived ? ["🎉", ride().arrive, "✨", journey.flag] : flying() ? ["☁️", "✈️", "✨"] : ["🚄", "🌄", "✨"]
-      : arrived ? ["🎉", "🏁", "✨", character.emoji] : ["✨", "🌿", character.emoji],
+    grew !== null
+      ? ["🌱", "🎉", "✨", character.emoji]
+      : riding()
+        ? arrived ? ["🎉", ride().arrive, "✨", journey.flag] : flying() ? ["☁️", "✈️", "✨"] : ["🚄", "🌄", "✨"]
+        : arrived ? ["🎉", "🏁", "✨", character.emoji] : ["✨", "🌿", character.emoji],
   );
   openModal("done-modal");
 
@@ -2018,25 +2024,6 @@ for (const modal of document.querySelectorAll(".modal")) {
 }
 
 function renderSettings() {
-  const grid = $("char-grid");
-  grid.innerHTML = "";
-  for (const c of CHARACTERS) {
-    const btn = document.createElement("button");
-    btn.className = `char${c.id === character.id ? " active" : ""}`;
-    btn.innerHTML = '<span class="emoji"></span><span class="name"></span>';
-    Pets.paint(btn.querySelector(".emoji"), c);
-    btn.querySelector(".name").textContent = c.name;
-    btn.addEventListener("click", () => {
-      character = c;
-      store.set("character", c.id);
-      renderCharacter();
-      renderSettings();
-      renderJourney();
-      $("status").textContent = `${c.emoji} ${c.line}`;
-    });
-    grid.appendChild(btn);
-  }
-
   const styles = $("style-options");
   styles.innerHTML = "";
   MAP_STYLES.forEach((st, i) => {
@@ -2386,7 +2373,7 @@ function collectState() {
     train: store.get("train", null),
     travelMode,
     days,
-    avatar: { coins, owned, outfit },
+    avatar: { coins, owned, background, friends: friendsOwned, growth },
   };
 }
 
@@ -2403,7 +2390,17 @@ function applyState(state) {
   if (state.avatar) {
     store.set("coins", state.avatar.coins ?? 0, quiet);
     store.set("owned", state.avatar.owned ?? [], quiet);
-    store.set("outfit", state.avatar.outfit ?? DEFAULT_OUTFIT, quiet);
+    store.set("background", state.avatar.background ?? state.avatar.outfit?.color ?? "color-mint", quiet);
+    store.set("friendsOwned", state.avatar.friends ?? ["saerok"], quiet);
+    // 예전 기록(성장 정보 없음)이면 비워 두고, 다시 열 때 하루 기록으로 새록이 성장을 채워요
+    if (state.avatar.growth) store.set("growth", state.avatar.growth, quiet);
+    else {
+      try {
+        localStorage.removeItem("walkmodoro:growth");
+      } catch {
+        // 저장소가 막혀 있으면 지울 것도 없어요
+      }
+    }
   }
 }
 
@@ -2430,7 +2427,7 @@ async function syncNow() {
 // 로그아웃하면 이 기기에서 계정 기록(코인·옷·여정·통계)을 지워요. 다음 사람이 이어 쓰지 않게요.
 // 지도 모양·소리 같은 기기 설정은 남겨요. 기록은 서버에 있어서 다시 로그인하면 돌아와요.
 // owner = 이 기기에 저장된 기록이 어느 회원 것인지 (회원 번호)
-const ACCOUNT_KEYS = ["journey", "flight", "train", "coins", "owned", "paidItems", "outfit", "character", "minutes", "travelMode", "syncedRev", "owner"];
+const ACCOUNT_KEYS = ["journey", "flight", "train", "coins", "owned", "paidItems", "outfit", "background", "friendsOwned", "growth", "character", "minutes", "travelMode", "syncedRev", "owner"];
 function clearAccountData() {
   clearTimeout(syncTimer);
   try {

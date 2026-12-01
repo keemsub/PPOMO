@@ -25,10 +25,10 @@ from starlette.middleware.sessions import SessionMiddleware
 
 from app.accounts import router as accounts_router
 from app.auth import router as auth_router
-from app.avatar import catalog
 from app.config import get_settings
 from app.db import is_persistent
 from app.flights import catalog as flight_catalog
+from app.friends import catalog
 from app.i18n import COOKIE as LANG_COOKIE
 from app.i18n import browser_lang, dictionary, jinja_tr, localize, request_lang, tr
 from app.isochrone import CachedProvider, DemoProvider, IsochroneProvider, OrsProvider
@@ -166,7 +166,7 @@ def _index(request: Request, lang: str):
         {
             "lang": lang,
             "i18n": dictionary(lang),
-            "avatar": localize(catalog(), lang),
+            "friends": localize(catalog(), lang),
             "flights": localize(flight_catalog(), lang),
             "trains": localize(train_catalog(), lang),
             "site_url": site_url(request),
@@ -451,9 +451,9 @@ def place_info(
     return {"info": info.to_dict() if info else None}
 
 
-@app.get("/api/avatar/items")
-def avatar_items():
-    """아바타 꾸미기 아이템 목록과 발자국 코인 규칙."""
+@app.get("/api/friends")
+def friends_catalog():
+    """메인 캐릭터·배경 목록, 성장 단계, 발자국 코인 규칙."""
     return catalog()
 
 
