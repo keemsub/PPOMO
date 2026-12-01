@@ -6,6 +6,7 @@
 
 import math
 import random
+import time
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from dataclasses import asdict, dataclass
 from typing import Any, Protocol
@@ -90,18 +91,21 @@ class OverpassProvider:
         filters = "".join(
             f'nwr["{k}"~"^({"|".join(vs)})$"]["name"]({around});' for k, vs in groups.items()
         )
-        query = f"[out:json][timeout:12];({filters});out center 300;"
+        # qt: 정렬을 건너뛰어 서버가 더 빨리 답해요. 200곳이면 뽑기에 충분해요.
+        query = f"[out:json][timeout:8];({filters});out center qt 200;"
         return self._ask_fast(query)
 
     def _ask_one(self, url: str, query: str) -> list[Place]:
-        response = self.client.post(url, data={"data": query}, timeout=15)
+        response = self.client.post(url, data={"data": query}, timeout=9)
         response.raise_for_status()
         elements = response.json().get("elements", [])
         return [p for el in elements if (p := _to_place(el, ATTRACTIONS))]
 
-    def _ask_fast(self, query: str, head_start: float = 2.5) -> list[Place]:
-        """먼저 기본 서버에 묻고, 2.5초 안에 답이 없거나 실패하면 다른 서버에도 같이 물어요.
-        가장 먼저 온 답을 써요. (공용 무료 서버에 부담을 덜 주면서 빠르게)"""
+    def _ask_fast(self, query: str, head_start: float = 1.2, deadline: float = 7.0) -> list[Place]:
+        """먼저 기본 서버에 묻고, 1.2초 안에 답이 없거나 실패하면 다른 서버에도 같이 물어요.
+        가장 먼저 온 답을 써요. (공용 무료 서버에 부담을 덜 주면서 빠르게)
+        모두 합쳐 deadline초가 지나면 기다리지 않고 포기해요 → '이름 모를 장소'로 바로 떠나요."""
+        give_up_at = time.monotonic() + deadline
         pool = ThreadPoolExecutor(max_workers=len(OVERPASS_MIRRORS))
         try:
             pending = {pool.submit(self._ask_one, OVERPASS_MIRRORS[0], query)}
@@ -113,7 +117,10 @@ class OverpassProvider:
             pending |= {pool.submit(self._ask_one, url, query) for url in OVERPASS_MIRRORS[1:]}
             last_error: BaseException | None = failed[0].exception() if failed else None
             while pending:
-                done, pending = wait(pending, return_when=FIRST_COMPLETED)
+                left = give_up_at - time.monotonic()
+                if left <= 0:
+                    raise httpx.TimeoutException("장소 서버들이 너무 느려요")
+                done, pending = wait(pending, timeout=left, return_when=FIRST_COMPLETED)
                 for f in done:
                     if f.exception() is None:
                         return f.result()
