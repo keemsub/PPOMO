@@ -191,3 +191,12 @@ def test_login_failure_shows_reason(client):
         FakeKakao.authorize_access_token = original
     assert res.status_code == 303
     assert res.headers["location"] == "/?login=fail&why=mismatching_state"
+
+
+def test_me_shows_last_login_attempt(client):
+    login(client)
+    client.cookies.clear()
+    body = client.get("/api/me").json()
+    assert body["user"] is None
+    assert body["last_login"]["result"] == "ok"
+    assert body["last_login"]["provider"] == "kakao"
