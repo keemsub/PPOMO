@@ -41,10 +41,10 @@ class FakeGeocoder:
     def __init__(self, name="역삼동 테헤란로"):
         self.name = name
 
-    def search(self, query):
+    def search(self, query, lang="ko"):
         return []
 
-    def reverse(self, lat, lon):
+    def reverse(self, lat, lon, lang="ko"):
         return self.name
 
 

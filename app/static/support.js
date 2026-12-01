@@ -2,7 +2,7 @@
 (() => {
   const root = document.querySelector(".support-body");
   if (!root) return;
-  const won = (n) => Number(n).toLocaleString("ko-KR") + "원";
+  const won = (n) => T("{n}원", { n: Number(n).toLocaleString("ko-KR") });
   const picked = () => root.querySelector('input[name="sp-tier"]:checked');
 
   // 금액을 고르면 아래 금액과 토스 링크(금액 미리 채움)를 바꿔요.
@@ -25,7 +25,7 @@
       if (!p) return;
       try { navigator.clipboard && navigator.clipboard.writeText(p.value).catch(() => {}); } catch (e) {}
       const note = root.querySelector("#sp-copied");
-      note.textContent = "✓ " + won(p.value) + "을 복사했어요. 금액 칸에 붙여 넣어 주세요";
+      note.textContent = T("✓ {amount}을 복사했어요. 금액 칸에 붙여 넣어 주세요", { amount: won(p.value) });
       note.hidden = false;
     });
   });
@@ -37,10 +37,10 @@
 
   const share = root.querySelector("#sp-share");
   share.addEventListener("click", async () => {
-    const data = { title: "Pomotrip 뽀모트립", text: "집중한 만큼 캐릭터가 지도 위를 여행하는 뽀모도로 타이머", url: location.origin + "/" };
+    const data = { title: T("Pomotrip 뽀모트립"), text: T("집중한 만큼 캐릭터가 지도 위를 여행하는 뽀모도로 타이머"), url: location.origin + (typeof LANG !== "undefined" && LANG === "en" ? "/en" : "/") };
     try {
       if (navigator.share) await navigator.share(data);
-      else { await navigator.clipboard.writeText(data.url); share.textContent = "✓ 주소를 복사했어요"; }
+      else { await navigator.clipboard.writeText(data.url); share.textContent = T("✓ 주소를 복사했어요"); }
     } catch (e) {}
   });
 })();

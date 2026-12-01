@@ -3,11 +3,11 @@
 // 새 소리를 넣고 싶으면 SOUNDS 목록에 한 줄, BUILDERS에 만드는 방법을 추가하면 돼요.
 const Sound = (() => {
   const SOUNDS = [
-    { id: "white", icon: "🌫️", name: "백색소음" },
-    { id: "rain", icon: "🌧️", name: "빗소리" },
-    { id: "fire", icon: "🔥", name: "장작 타는 소리" },
-    { id: "waves", icon: "🌊", name: "파도 소리" },
-    { id: "forest", icon: "🌲", name: "숲속 새소리" },
+    { id: "white", icon: "🌫️", name: T("백색소음") },
+    { id: "rain", icon: "🌧️", name: T("빗소리") },
+    { id: "fire", icon: "🔥", name: T("장작 타는 소리") },
+    { id: "waves", icon: "🌊", name: T("파도 소리") },
+    { id: "forest", icon: "🌲", name: T("숲속 새소리") },
   ];
 
   let ctx = null;

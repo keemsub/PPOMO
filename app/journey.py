@@ -51,9 +51,9 @@ class Route:
 
 
 class Geocoder(Protocol):
-    def search(self, query: str) -> list[SearchResult]: ...
+    def search(self, query: str, lang: str = "ko") -> list[SearchResult]: ...
 
-    def reverse(self, lat: float, lon: float) -> str | None: ...
+    def reverse(self, lat: float, lon: float, lang: str = "ko") -> str | None: ...
 
 
 class Router(Protocol):
@@ -70,8 +70,8 @@ class NominatimGeocoder:
         self._last = 0.0
         self._cache: dict[str, list[SearchResult]] = {}
 
-    def search(self, query: str) -> list[SearchResult]:
-        key = query.strip().lower()
+    def search(self, query: str, lang: str = "ko") -> list[SearchResult]:
+        key = f"{lang}:{query.strip().lower()}"
         if key in self._cache:
             return self._cache[key]
         with self._lock:
@@ -80,7 +80,7 @@ class NominatimGeocoder:
                 time.sleep(wait)
             response = self.client.get(
                 NOMINATIM_URL,
-                params={"q": query, "format": "jsonv2", "limit": 6, "accept-language": "ko"},
+                params={"q": query, "format": "jsonv2", "limit": 6, "accept-language": lang},
             )
             self._last = time.monotonic()
         response.raise_for_status()
@@ -90,7 +90,7 @@ class NominatimGeocoder:
         self._cache[key] = results
         return results
 
-    def reverse(self, lat: float, lon: float) -> str | None:
+    def reverse(self, lat: float, lon: float, lang: str = "ko") -> str | None:
         """좌표 근처의 이름(공원·건물·길 이름 등). 못 찾으면 None."""
         with self._lock:
             wait = self.min_interval - (time.monotonic() - self._last)
@@ -103,7 +103,7 @@ class NominatimGeocoder:
                     "lon": lon,
                     "format": "jsonv2",
                     "zoom": 17,
-                    "accept-language": "ko",
+                    "accept-language": lang,
                 },
                 timeout=3,  # 이름 붙이기는 덤이라 오래 기다리지 않아요
             )
@@ -118,13 +118,16 @@ class PhotonGeocoder:
     def __init__(self, client: httpx.Client | None = None) -> None:
         self.client = client or httpx.Client(timeout=8, headers={"User-Agent": USER_AGENT})
 
-    def search(self, query: str) -> list[SearchResult]:
-        response = self.client.get(PHOTON_URL, params={"q": query, "limit": 6})
+    def search(self, query: str, lang: str = "ko") -> list[SearchResult]:
+        # Photon은 en·de·fr만 이름을 바꿔 줘요. 한국어는 기본(현지 이름)으로 받아요.
+        extra = {"lang": lang} if lang == "en" else {}
+        response = self.client.get(PHOTON_URL, params={"q": query, "limit": 6, **extra})
         response.raise_for_status()
         return [r for r in (_photon_result(f) for f in response.json().get("features", [])) if r]
 
-    def reverse(self, lat: float, lon: float) -> str | None:
-        response = self.client.get(PHOTON_REVERSE_URL, params={"lat": lat, "lon": lon})
+    def reverse(self, lat: float, lon: float, lang: str = "ko") -> str | None:
+        extra = {"lang": lang} if lang == "en" else {}
+        response = self.client.get(PHOTON_REVERSE_URL, params={"lat": lat, "lon": lon, **extra})
         response.raise_for_status()
         features = response.json().get("features", [])
         return _photon_result(features[0]).name if features else None
@@ -158,12 +161,12 @@ class FallbackGeocoder:
         log.warning("%s 실패 (%s): %r", what, type(geocoder).__name__, exc)
         self._skip_until[self.geocoders.index(geocoder)] = time.monotonic() + self.cooldown
 
-    def search(self, query: str) -> list[SearchResult]:
+    def search(self, query: str, lang: str = "ko") -> list[SearchResult]:
         error: httpx.HTTPError | None = None
         answered = False
         for geocoder in self._usable():
             try:
-                results = geocoder.search(query)
+                results = geocoder.search(query, lang=lang)
             except httpx.HTTPError as exc:
                 self._failed(geocoder, exc, "장소 검색")
                 error = exc
@@ -175,10 +178,10 @@ class FallbackGeocoder:
             raise error  # 모든 서버가 실패했을 때만 오류로 알려요
         return []
 
-    def reverse(self, lat: float, lon: float) -> str | None:
+    def reverse(self, lat: float, lon: float, lang: str = "ko") -> str | None:
         for geocoder in self._usable():
             try:
-                name = geocoder.reverse(lat, lon)
+                name = geocoder.reverse(lat, lon, lang=lang)
             except httpx.HTTPError as exc:
                 self._failed(geocoder, exc, "위치 이름 찾기")
                 continue

@@ -3,6 +3,7 @@
 import logging
 import re
 import time
+from dataclasses import replace
 from functools import lru_cache
 from pathlib import Path
 from typing import Annotated
@@ -12,11 +13,14 @@ from fastapi import Depends, FastAPI, HTTPException, Query, Request
 from fastapi.responses import (
     FileResponse,
     HTMLResponse,
+    JSONResponse,
     PlainTextResponse,
+    RedirectResponse,
     Response,
 )
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
+from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware.sessions import SessionMiddleware
 
 from app.accounts import router as accounts_router
@@ -25,6 +29,8 @@ from app.avatar import catalog
 from app.config import get_settings
 from app.db import is_persistent
 from app.flights import catalog as flight_catalog
+from app.i18n import COOKIE as LANG_COOKIE
+from app.i18n import browser_lang, dictionary, jinja_tr, localize, request_lang, tr
 from app.isochrone import CachedProvider, DemoProvider, IsochroneProvider, OrsProvider
 from app.journey import (
     FallbackGeocoder,
@@ -77,10 +83,19 @@ async def no_shared_cache(request: Request, call_next):
     if path.startswith(("/api/", "/auth/")):
         response.headers["Cache-Control"] = "no-store, private"
         response.headers["Vary"] = "Cookie"
-    elif path == "/":
+    elif path in ("/", "/en"):
         response.headers.setdefault("Cache-Control", "private, no-cache")
-        response.headers["Vary"] = "Cookie"
+        response.headers["Vary"] = "Cookie, Accept-Language"
     return response
+
+
+@app.exception_handler(StarletteHTTPException)
+async def translated_error(request: Request, exc: StarletteHTTPException):
+    """오류 문구(detail)를 화면 말(lang 쿠키)에 맞춰 바꿔요. 번역이 없으면 한국어 그대로."""
+    detail = exc.detail
+    if isinstance(detail, str):
+        detail = tr(detail, request_lang(request))
+    return JSONResponse({"detail": detail}, status_code=exc.status_code, headers=exc.headers)
 
 
 app.include_router(accounts_router)
@@ -91,6 +106,7 @@ app.include_router(support_router)
 
 app.mount("/static", StaticFiles(directory=BASE_DIR / "static"), name="static")
 templates = Jinja2Templates(directory=BASE_DIR / "templates")
+templates.env.globals["_"] = jinja_tr  # {{ _("한국어 문장") }} → 고른 말 (app/i18n.py)
 
 
 @lru_cache
@@ -124,15 +140,35 @@ def site_url(request: Request) -> str:
 
 @app.get("/", response_class=HTMLResponse)
 def index(request: Request):
+    # 어떤 말로 보여 줄지: ?lang=ko(한/영 버튼) > 지난번에 본 말(쿠키) > 브라우저 언어.
+    # 검색 로봇처럼 Accept-Language가 없으면 한국어 그대로 보여 줘요.
+    if request.query_params.get("lang") != "ko":
+        wanted = request.cookies.get(LANG_COOKIE) or browser_lang(
+            request.headers.get("accept-language", "")
+        )
+        if wanted and wanted != "ko":
+            query = f"?{request.url.query}" if request.url.query else ""
+            return RedirectResponse(f"/en{query}", status_code=302)
+    return _index(request, "ko")
+
+
+@app.get("/en", response_class=HTMLResponse)
+def index_en(request: Request):
+    return _index(request, "en")
+
+
+def _index(request: Request, lang: str):
     settings = get_settings()
     goatcounter = settings.goatcounter_code
     return templates.TemplateResponse(
         request,
         "index.html",
         {
-            "avatar": catalog(),
-            "flights": flight_catalog(),
-            "trains": train_catalog(),
+            "lang": lang,
+            "i18n": dictionary(lang),
+            "avatar": localize(catalog(), lang),
+            "flights": localize(flight_catalog(), lang),
+            "trains": localize(train_catalog(), lang),
             "site_url": site_url(request),
             "goatcounter": goatcounter if re.fullmatch(r"[a-z0-9-]+", goatcounter) else "",
             "ga_id": settings.ga_id(),
@@ -153,7 +189,8 @@ def robots(request: Request):
 def sitemap(request: Request):
     base = site_url(request)
     urls = "".join(
-        f"<url><loc>{base}{path}</loc></url>" for path in ("/", "/support", "/privacy", "/terms")
+        f"<url><loc>{base}{path}</loc></url>"
+        for path in ("/", "/en", "/support", "/privacy", "/terms")
     )
     xml = (
         '<?xml version="1.0" encoding="UTF-8"?>'
@@ -255,6 +292,7 @@ def trip(
     lon: Annotated[float, Query(ge=-180, le=180, description="경도")],
     provider: Annotated[IsochroneProvider, Depends(get_provider)],
     places: Annotated[PlaceProvider, Depends(get_place_provider)],
+    request: Request,
     minutes: Annotated[int, Query(ge=5, le=60, description="집중 시간(분)")] = 25,
 ):
     """집중을 시작할 때 부르는 곳: 도보 범위 + 거북이가 도착할 '오늘의 여행지'."""
@@ -265,6 +303,8 @@ def trip(
     except httpx.HTTPError:
         candidates = []  # 장소 검색이 실패해도 여행은 계속됩니다.
     destination = pick_destination(candidates, lat, lon, ring)
+    if request_lang(request) == "en" and destination.name_en:
+        destination.name = destination.name_en
     return {
         "provider": provider.name,
         "minutes": minutes,
@@ -291,11 +331,12 @@ def _cached_attractions(key: tuple) -> list[Place] | None:
             best = (c_radius, places)
     if best is None:
         return None
-    return [Place(p.name, p.kind, p.lat, p.lon) for p in best[1]]
+    return [replace(p, distance_m=0) for p in best[1]]
 
 
 @app.get("/api/attraction")
 def attraction(
+    request: Request,
     lat: Annotated[float, Query(ge=-90, le=90, description="위도")],
     lon: Annotated[float, Query(ge=-180, le=180, description="경도")],
     places: Annotated[PlaceProvider, Depends(get_place_provider)],
@@ -303,6 +344,7 @@ def attraction(
     km: Annotated[float, Query(ge=0.5, le=30, description="이 거리 안에서 고를게요(km)")] = 3,
 ):
     """🎲 랜덤 명소: 지금 위치에서 정한 거리 안의 볼거리 하나."""
+    lang = request_lang(request)
     radius = round(km * 1000)
     # 같은 동네(약 1km)·같은 거리면 6시간 동안 찾아 둔 명소 목록을 다시 써요 → 두 번째부터는 즉시
     key = (round(lat, 2), round(lon, 2), radius)
@@ -316,19 +358,21 @@ def attraction(
                 if len(_ATTRACTION_CACHE) > 300:
                     _ATTRACTION_CACHE.clear()
                 _ATTRACTION_CACHE[key] = (time.monotonic(), candidates)
-                candidates = [Place(p.name, p.kind, p.lat, p.lon) for p in candidates]
+                candidates = [replace(p, distance_m=0) for p in candidates]
         except httpx.HTTPError:
             candidates = []  # 장소 검색이 실패해도 어딘가로는 떠나요.
     destination = pick_attraction(candidates, lat, lon, radius)
     if destination.kind == "미지의 장소":
         # 명소를 못 찾았으면 그 지점의 실제 지명(공원·건물·동네+길 이름)을 붙여요
         try:
-            name = geocoder.reverse(destination.lat, destination.lon)
+            name = geocoder.reverse(destination.lat, destination.lon, lang=lang)
         except (httpx.HTTPError, AttributeError, ValueError):
             name = None
         if name:
             destination.name = name
             destination.kind = "근처 장소"
+    if lang == "en" and destination.name_en:
+        destination.name = destination.name_en
     return {"destination": destination.to_dict(), "candidates": len(candidates), "km": km}
 
 
@@ -341,12 +385,14 @@ def _isochrone(provider: IsochroneProvider, lat: float, lon: float, minutes: int
 
 @app.get("/api/search")
 def search(
+    request: Request,
     q: Annotated[str, Query(min_length=1, max_length=100, description="찾을 장소 이름")],
     geocoder: Annotated[Geocoder, Depends(get_geocoder)],
 ):
     """목적지 검색. 예: 제주도, 남산타워, 집 근처 공원 이름"""
+    lang = request_lang(request)
     try:
-        results = geocoder.search(q)
+        results = geocoder.search(q, lang=lang)
     except httpx.HTTPError as exc:
         raise HTTPException(status_code=502, detail="장소 검색에 실패했어요.") from exc
     return {"results": [r.to_dict() for r in results]}
@@ -389,6 +435,7 @@ def get_wiki() -> WikiGuide:
 
 @app.get("/api/place-info")
 def place_info(
+    request: Request,
     name: Annotated[str, Query(min_length=1, max_length=80)],
     lat: Annotated[float, Query(ge=-90, le=90)],
     lon: Annotated[float, Query(ge=-180, le=180)],
@@ -396,8 +443,9 @@ def place_info(
     wide: bool = False,
 ):
     """도착한 곳의 사진과 짧은 소개 (위키백과). 못 찾으면 info가 null이에요."""
+    lang = request_lang(request)
     try:
-        info = guide.lookup(name, lat, lon, wide)
+        info = guide.lookup(name, lat, lon, wide, lang=lang)
     except (httpx.HTTPError, KeyError, ValueError):
         info = None
     return {"info": info.to_dict() if info else None}

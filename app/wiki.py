@@ -80,17 +80,19 @@ class WikiGuide:
         )
         self._cache: dict[tuple, tuple[float, PlaceInfo | None]] = {}
 
-    def lookup(self, name: str, lat: float, lon: float, wide: bool = False) -> PlaceInfo | None:
-        """wide=True는 도시처럼 넓은 곳(비행기·기차 여행지)이에요."""
-        key = (name, round(lat, 3), round(lon, 3), wide)
+    def lookup(
+        self, name: str, lat: float, lon: float, wide: bool = False, lang: str = "ko"
+    ) -> PlaceInfo | None:
+        """wide=True는 도시처럼 넓은 곳(비행기·기차 여행지)이에요. lang 위키백과를 먼저 찾아요."""
+        key = (name, round(lat, 3), round(lon, 3), wide, lang)
         hit = self._cache.get(key)
         if hit:
             ttl = CACHE_SECONDS if hit[1] else MISS_CACHE_SECONDS
             if time.monotonic() - hit[0] < ttl:
                 return hit[1]
         info = None
-        for lang in LANGS:
-            info = self._find(lang, name, lat, lon, wide)
+        for wiki_lang in sorted(LANGS, key=lambda code: code != lang):
+            info = self._find(wiki_lang, name, lat, lon, wide)
             if info:
                 break
         if len(self._cache) > 1000:

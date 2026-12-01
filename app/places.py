@@ -57,6 +57,7 @@ class Place:
     lat: float
     lon: float
     distance_m: int = 0
+    name_en: str = ""  # 영어 화면에서 쓸 이름 (OSM name:en, 없으면 빈칸)
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -215,4 +216,4 @@ def _to_place(element: dict[str, Any], kinds: dict[tuple[str, str], str] = KINDS
     kind = next((label for (k, v), label in kinds.items() if tags.get(k) == v), None)
     if not (name and lat and lon and kind):
         return None
-    return Place(name=name, kind=kind, lat=lat, lon=lon)
+    return Place(name=name, kind=kind, lat=lat, lon=lon, name_en=tags.get("name:en", ""))

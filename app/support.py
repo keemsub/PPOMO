@@ -12,6 +12,7 @@ from fastapi import APIRouter, Request
 from fastapi.responses import HTMLResponse
 
 from app.config import Settings, get_settings
+from app.i18n import dictionary, request_lang
 
 
 @dataclass(frozen=True)
@@ -118,4 +119,6 @@ def support_context(in_sheet: bool = False) -> dict:
 
 @router.get("/support", response_class=HTMLResponse)
 def support_page(request: Request):
-    return _templates(request).TemplateResponse(request, "support.html", support_context())
+    lang = request_lang(request)
+    context = {**support_context(), "lang": lang, "i18n": dictionary(lang)}
+    return _templates(request).TemplateResponse(request, "support.html", context)
