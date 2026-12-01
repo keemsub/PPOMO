@@ -386,6 +386,42 @@
     </div>
   </div>
 
+  <!-- 아이디로 로그인 · 회원가입 -->
+  <div id="auth-modal" class="modal center" hidden>
+    <div class="modal-card auth">
+      <button class="close corner" data-close="auth-modal" aria-label="닫기">✕</button>
+      <p class="modal-title">뽀모트립 계정</p>
+      <div class="segmented wide auth-tabs" role="tablist">
+        <button id="auth-tab-signin" class="chip active" role="tab" type="button">로그인</button>
+        <button id="auth-tab-signup" class="chip" role="tab" type="button">회원가입</button>
+      </div>
+      <form id="auth-form" class="auth-form" novalidate>
+        <label>아이디
+          <input id="auth-username" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20" placeholder="영어 소문자·숫자 4~20자" required>
+        </label>
+        <label>비밀번호
+          <input id="auth-password" name="password" type="password" autocomplete="current-password" maxlength="100" placeholder="8자 이상" required>
+        </label>
+        <div id="auth-signup-fields" class="auth-signup-fields" hidden>
+          <label>이름
+            <input id="auth-name" name="name" autocomplete="nickname" maxlength="20" placeholder="화면에 보일 이름">
+          </label>
+          <label>성별
+            <select id="auth-gender" name="gender"></select>
+          </label>
+          <label>나이대
+            <select id="auth-age" name="age_group"></select>
+          </label>
+          <label>직업
+            <select id="auth-job" name="job"></select>
+          </label>
+        </div>
+        <p id="auth-error" class="buy-error" hidden></p>
+        <button id="auth-submit" class="cta" type="submit">로그인</button>
+      </form>
+    </div>
+  </div>
+
   <canvas id="confetti" aria-hidden="true"></canvas>
 
   <script id="avatar-catalog" type="application/json">{{ avatar | tojson }}</script>

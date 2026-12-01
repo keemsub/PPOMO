@@ -45,8 +45,8 @@ Render 무료 요금제는 15분 동안 아무도 안 쓰면 서버가 잠들어
 1. Render 대시보드 → pomotrip 서비스 → **Settings → Instance Type** → `Starter`(월 7달러)로 바꿔요.
 2. (권장) 내 도메인 연결: 도메인 업체(가비아, Cloudflare 등)에서 주소를 사고(1년 1~2만 원),
    Render → **Settings → Custom Domains → Add**에 입력한 뒤 안내대로 DNS를 넣어요.
-   - 도메인을 바꾸면 **카카오·구글 로그인 설정의 Redirect URI**에도 새 주소를 추가해야 해요
-     (`https://새도메인/auth/kakao/callback`, `https://새도메인/auth/google/callback`).
+   - 도메인을 바꾸면 **구글 로그인 설정의 Redirect URI**에도 새 주소를 추가해야 해요
+     (`https://새도메인/auth/google/callback`).
 3. Render → **Environment**에 `CONTACT_EMAIL`(문의 받을 이메일)을 넣어요. 약관 페이지에 보여요.
 
 ### 로그인 마무리 점검 🙋

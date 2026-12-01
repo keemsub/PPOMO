@@ -9,33 +9,21 @@ from app.db import Base, get_db, normalize_url, upsert_user
 from app.main import app
 
 
-class FakeResponse:
-    def __init__(self, data):
-        self._data = data
-
-    def json(self):
-        return self._data
-
-
-class FakeKakao:
+class FakeGoogle:
     async def authorize_redirect(self, request, redirect_uri):
         from fastapi.responses import RedirectResponse
 
         return RedirectResponse(
-            f"https://kauth.kakao.com/oauth/authorize?redirect_uri={redirect_uri}"
+            f"https://accounts.google.com/o/oauth2/v2/auth?redirect_uri={redirect_uri}"
         )
 
     async def authorize_access_token(self, request):
-        return {"access_token": "t"}
-
-    async def get(self, url, token):
-        assert url == "v2/user/me"
-        return FakeResponse({"id": 12345, "kakao_account": {"profile": {"nickname": "걷는사람"}}})
+        return {"access_token": "t", "userinfo": {"sub": "12345", "name": "걷는사람"}}
 
 
 class FakeOAuth:
     def create_client(self, name):
-        return FakeKakao() if name == "kakao" else None
+        return FakeGoogle() if name == "google" else None
 
 
 @pytest.fixture
@@ -62,7 +50,7 @@ def client():
 
 
 def login(client):
-    res = client.get("/auth/kakao/callback", follow_redirects=False)
+    res = client.get("/auth/google/callback", follow_redirects=False)
     assert res.status_code == 303
     assert res.headers["location"] == "/?login=1"
 
@@ -74,20 +62,20 @@ def test_me_when_logged_out(client):
 
 
 def test_login_redirects_to_provider(client):
-    res = client.get("/auth/kakao/login", follow_redirects=False)
+    res = client.get("/auth/google/login", follow_redirects=False)
     assert res.status_code in (302, 307)
-    assert "kauth.kakao.com" in res.headers["location"]
-    assert "/auth/kakao/callback" in res.headers["location"]
+    assert "accounts.google.com" in res.headers["location"]
+    assert "/auth/google/callback" in res.headers["location"]
 
 
 def test_unknown_provider_is_404(client):
     assert client.get("/auth/naver/login").status_code == 404
 
 
-def test_kakao_callback_logs_in_and_state_round_trips(client):
+def test_google_callback_logs_in_and_state_round_trips(client):
     login(client)
     me = client.get("/api/me").json()
-    assert me["user"] == {"nickname": "걷는사람", "provider": "kakao"}
+    assert me["user"] == {"nickname": "걷는사람", "provider": "google"}
     assert me["state"] is None
 
     state = {"character": "cat", "journey": {"name": "제주도", "walked_m": 1875}}
@@ -115,11 +103,11 @@ def test_state_size_limit(client):
     assert client.put("/api/me/state", json={"data": big}).status_code == 413
 
 
-def test_same_kakao_account_is_one_user(client):
+def test_same_account_is_one_user(client):
     db = client.Session()
-    a = upsert_user(db, "kakao", "1", "가")
-    b = upsert_user(db, "kakao", "1", "나")
-    c = upsert_user(db, "google", "1", "다")
+    a = upsert_user(db, "google", "1", "가")
+    b = upsert_user(db, "google", "1", "나")
+    c = upsert_user(db, "local", "1", "다")
     assert a.id == b.id != c.id
     assert b.nickname == "나"
 
@@ -183,12 +171,12 @@ def test_login_failure_shows_reason(client):
     async def boom(request):
         raise OAuthError(error="mismatching_state")
 
-    original = FakeKakao.authorize_access_token
-    FakeKakao.authorize_access_token = lambda self, request: boom(request)
+    original = FakeGoogle.authorize_access_token
+    FakeGoogle.authorize_access_token = lambda self, request: boom(request)
     try:
-        res = client.get("/auth/kakao/callback", follow_redirects=False)
+        res = client.get("/auth/google/callback", follow_redirects=False)
     finally:
-        FakeKakao.authorize_access_token = original
+        FakeGoogle.authorize_access_token = original
     assert res.status_code == 303
     assert res.headers["location"] == "/?login=fail&why=mismatching_state"
 
@@ -199,4 +187,8 @@ def test_me_shows_last_login_attempt(client):
     body = client.get("/api/me").json()
     assert body["user"] is None
     assert body["last_login"]["result"] == "ok"
-    assert body["last_login"]["provider"] == "kakao"
+    assert body["last_login"]["provider"] == "google"
+
+
+def test_kakao_login_is_gone(client):
+    assert client.get("/auth/kakao/login").status_code == 404

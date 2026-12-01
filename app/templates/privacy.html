@@ -7,7 +7,8 @@
 <h2>1. 수집하는 정보와 목적</h2>
 <table>
   <tr><th>항목</th><th>언제</th><th>목적</th></tr>
-  <tr><td>카카오·구글 회원 번호, 닉네임</td><td>간편 로그인을 할 때</td><td>회원 구분, 화면에 이름 표시</td></tr>
+  <tr><td>아이디, 비밀번호(복원할 수 없게 암호화해서 저장), 이름, 성별, 나이대, 직업</td><td>회원가입을 할 때</td><td>회원 구분, 화면에 이름 표시, 서비스 개선을 위한 이용자 통계</td></tr>
+  <tr><td>구글 회원 번호, 이름</td><td>구글로 로그인할 때</td><td>회원 구분, 화면에 이름 표시</td></tr>
   <tr><td>집중 기록, 걸은 거리, 목적지와 경로, 캐릭터·아바타 설정, 발자국 코인</td><td>로그인한 상태로 쓸 때</td><td>다른 기기에서도 기록을 이어 쓰기</td></tr>
   <tr><td>현재 위치(위도·경도)</td><td>목적지를 정할 때, 위치 권한을 허락한 경우</td><td>출발지에서 목적지까지의 길 찾기</td></tr>
 </table>
@@ -25,7 +26,7 @@
   <li>장소 검색: OpenStreetMap Nominatim</li>
   <li>길 찾기: FOSSGIS OSRM (routing.openstreetmap.de), 설정된 경우 OpenRouteService</li>
   <li>근처 장소: OpenStreetMap Overpass API</li>
-  <li>로그인: 카카오, Google</li>
+  <li>로그인: Google (구글로 로그인할 때만)</li>
   <li>서버와 데이터베이스: Render, Neon</li>
 {% if analytics %}  <li>방문 통계: GoatCounter</li>
 {% endif %}{% if ga %}  <li>방문 통계: Google 애널리틱스</li>

@@ -1368,11 +1368,8 @@ function openBuy(productId) {
     const links = $("buy-login-links");
     links.innerHTML = "";
     for (const id of me?.providers || []) {
-      const a = document.createElement("a");
-      a.className = `login-btn ${id}`;
-      a.href = `/auth/${id}/login`;
-      a.textContent = `${PROVIDERS[id].icon} ${PROVIDERS[id].label}`;
-      links.appendChild(a);
+      const button = loginButton(id);
+      if (button) links.appendChild(button);
     }
     $("buy-login-text").textContent = me?.providers?.length
       ? "산 아이템은 계정에 저장돼요. 먼저 로그인해 주세요."
@@ -2169,9 +2166,118 @@ $("time-ok").addEventListener("click", () => {
 
 // ---------- 로그인과 서버 저장 ----------
 const PROVIDERS = {
-  kakao: { label: "카카오로 시작하기", icon: "💬" },
+  local: { label: "아이디로 로그인 · 회원가입", icon: "🍅" },
   google: { label: "Google로 시작하기", icon: "🔵" },
 };
+
+// 로그인 버튼 하나 만들기: 아이디 로그인은 창을 열고, 구글은 구글 화면으로 가요.
+function loginButton(id) {
+  const info = PROVIDERS[id];
+  if (!info) return null;
+  const el = document.createElement(id === "local" ? "button" : "a");
+  el.className = `login-btn ${id}`;
+  el.textContent = `${info.icon} ${info.label}`;
+  if (id === "local") {
+    el.type = "button";
+    el.addEventListener("click", () => openAuth("signin"));
+  } else {
+    el.href = `/auth/${id}/login`;
+  }
+  return el;
+}
+
+// ---------- 아이디로 로그인 · 회원가입 창 ----------
+let authMode = "signin";
+let signupOptions = null;
+
+function fillSelect(select, values, placeholder) {
+  select.innerHTML = "";
+  const first = document.createElement("option");
+  first.value = "";
+  first.textContent = placeholder;
+  first.disabled = true;
+  first.selected = true;
+  select.appendChild(first);
+  for (const v of values) {
+    const opt = document.createElement("option");
+    opt.value = v;
+    opt.textContent = v;
+    select.appendChild(opt);
+  }
+}
+
+async function loadSignupOptions() {
+  if (signupOptions) return;
+  signupOptions = await api("/api/signup-options");
+  fillSelect($("auth-gender"), signupOptions.genders, "골라 주세요");
+  fillSelect($("auth-age"), signupOptions.age_groups, "골라 주세요");
+  fillSelect($("auth-job"), signupOptions.jobs, "골라 주세요");
+}
+
+function setAuthMode(mode) {
+  authMode = mode;
+  const signup = mode === "signup";
+  $("auth-tab-signin").classList.toggle("active", !signup);
+  $("auth-tab-signup").classList.toggle("active", signup);
+  $("auth-signup-fields").hidden = !signup;
+  $("auth-submit").textContent = signup ? "가입하고 시작하기" : "로그인";
+  $("auth-password").autocomplete = signup ? "new-password" : "current-password";
+  $("auth-error").hidden = true;
+  if (signup) loadSignupOptions().catch(() => {});
+}
+
+function openAuth(mode) {
+  closeModal("buy-modal");
+  closeModal("settings-modal");
+  setAuthMode(mode);
+  openModal("auth-modal");
+  setTimeout(() => $("auth-username").focus(), 50);
+}
+
+$("auth-tab-signin").addEventListener("click", () => setAuthMode("signin"));
+$("auth-tab-signup").addEventListener("click", () => setAuthMode("signup"));
+
+$("auth-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const error = $("auth-error");
+  const showError = (text) => {
+    error.textContent = text;
+    error.hidden = false;
+  };
+  const body = { username: $("auth-username").value.trim(), password: $("auth-password").value };
+  if (!body.username || !body.password) return showError("아이디와 비밀번호를 적어 주세요.");
+  if (authMode === "signup") {
+    Object.assign(body, {
+      name: $("auth-name").value.trim(),
+      gender: $("auth-gender").value,
+      age_group: $("auth-age").value,
+      job: $("auth-job").value,
+    });
+    if (!body.name) return showError("이름을 적어 주세요.");
+    if (!body.gender || !body.age_group || !body.job) return showError("성별, 나이대, 직업을 골라 주세요.");
+  }
+  const button = $("auth-submit");
+  button.disabled = true;
+  try {
+    const res = await fetch(authMode === "signup" ? "/auth/signup" : "/auth/signin", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      const detail = typeof data.detail === "string" ? data.detail : "입력한 내용을 다시 확인해 주세요.";
+      showError(detail);
+      return;
+    }
+    // 구글 로그인과 같은 길로: 다시 열면서 이 기기 기록을 계정과 맞춰요.
+    location.href = "/?login=1";
+  } catch {
+    showError("인터넷 연결을 확인하고 다시 시도해 주세요.");
+  } finally {
+    button.disabled = false;
+  }
+});
 
 function collectState() {
   const days = {};
@@ -2300,11 +2406,8 @@ function renderAccount() {
     box.appendChild(warn);
   }
   for (const id of me.providers) {
-    const a = document.createElement("a");
-    a.className = `login-btn ${id}`;
-    a.href = `/auth/${id}/login`;
-    a.textContent = `${PROVIDERS[id].icon} ${PROVIDERS[id].label}`;
-    box.appendChild(a);
+    const button = loginButton(id);
+    if (button) box.appendChild(button);
   }
 }
 

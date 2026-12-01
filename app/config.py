@@ -27,9 +27,6 @@ class Settings(BaseSettings):
     # 데이터베이스 주소. 비우면 내 컴퓨터의 walkmodoro.db 파일(SQLite)을 써요.
     database_url: str = "sqlite:///./walkmodoro.db"
 
-    # 카카오 로그인 (Kakao Developers → 앱 → 앱 키의 'REST API 키')
-    kakao_client_id: str = ""
-    kakao_client_secret: str = ""
     # 구글 로그인 (Google Cloud Console → OAuth 클라이언트 ID)
     google_client_id: str = ""
     google_client_secret: str = ""
@@ -70,9 +67,8 @@ class Settings(BaseSettings):
         return ga if re.fullmatch(r"G-[A-Z0-9]{4,20}", ga) else ""
 
     def login_providers(self) -> list[str]:
-        providers = []
-        if self.kakao_client_id:
-            providers.append("kakao")
+        # local = 아이디·비밀번호 회원가입 (항상 켜져 있어요)
+        providers = ["local"]
         if self.google_client_id and self.google_client_secret:
             providers.append("google")
         return providers

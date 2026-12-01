@@ -1,7 +1,8 @@
-"""카카오·구글 간편 로그인과 회원별 기록 저장.
+"""로그인(아이디·비밀번호 회원가입, 구글)과 회원별 기록 저장.
 
-흐름: /auth/kakao/login → 카카오 로그인 화면 → /auth/kakao/callback → 회원 찾기/만들기
-     → 로그인 쿠키(세션)에 회원 번호 저장 → 첫 화면으로 돌아가기
+아이디 회원가입: POST /auth/signup → 회원 만들기 → 로그인 쿠키(세션)에 회원 번호 저장
+아이디 로그인:   POST /auth/signin → 비밀번호 확인 → 로그인 쿠키에 회원 번호 저장
+구글:           /auth/google/login → 구글 화면 → /auth/google/callback → 첫 화면으로
 """
 
 import json
@@ -45,20 +46,6 @@ MAX_STATE_BYTES = 1_000_000  # 회원 한 명의 저장 상태는 1MB까지
 def get_oauth() -> OAuth:
     settings = get_settings()
     oauth = OAuth()
-    if settings.kakao_client_id:
-        oauth.register(
-            "kakao",
-            client_id=settings.kakao_client_id,
-            client_secret=settings.kakao_client_secret or None,
-            authorize_url="https://kauth.kakao.com/oauth/authorize",
-            access_token_url="https://kauth.kakao.com/oauth/token",
-            api_base_url="https://kapi.kakao.com/",
-            client_kwargs={
-                "token_endpoint_auth_method": (
-                    "client_secret_post" if settings.kakao_client_secret else "none"
-                )
-            },
-        )
     if settings.google_client_id and settings.google_client_secret:
         oauth.register(
             "google",
@@ -71,7 +58,7 @@ def get_oauth() -> OAuth:
 
 
 def _client(oauth: OAuth, provider: str):
-    client = oauth.create_client(provider) if provider in ("kakao", "google") else None
+    client = oauth.create_client(provider) if provider == "google" else None
     if client is None:
         raise HTTPException(status_code=404, detail="지원하지 않는 로그인이에요.")
     return client
@@ -111,7 +98,7 @@ def _fail_reason(exc: Exception) -> str:
     """로그인 실패 이유를 짧은 영어 코드로 (주소창에 붙여 보여 줘요).
 
     예: mismatching_state (로그인 시작한 곳과 돌아온 곳의 쿠키가 다름),
-    invalid_client (Client Secret 문제), invalid_grant (Redirect URI·인가 코드 문제),
+    invalid_client (Client ID·Secret 문제), invalid_grant (Redirect URI·인가 코드 문제),
     access_denied (사용자가 동의 화면에서 취소), db (데이터베이스 저장 실패)
     """
     if isinstance(exc, OAuthError):
@@ -124,14 +111,8 @@ def _fail_reason(exc: Exception) -> str:
 
 
 async def _fetch_profile(provider: str, client: Any, token: dict[str, Any]) -> tuple[str, str]:
-    if provider == "google":
-        info = token.get("userinfo") or await client.userinfo(token=token)
-        return str(info["sub"]), info.get("name") or info.get("given_name") or ""
-    response = await client.get("v2/user/me", token=token)
-    data = response.json()
-    profile = data.get("kakao_account", {}).get("profile", {})
-    nickname = profile.get("nickname") or data.get("properties", {}).get("nickname") or ""
-    return str(data["id"]), nickname
+    info = token.get("userinfo") or await client.userinfo(token=token)
+    return str(info["sub"]), info.get("name") or info.get("given_name") or ""
 
 
 @router.post("/auth/logout")

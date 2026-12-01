@@ -19,6 +19,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from starlette.middleware.sessions import SessionMiddleware
 
+from app.accounts import router as accounts_router
 from app.auth import router as auth_router
 from app.avatar import catalog
 from app.config import get_settings
@@ -60,6 +61,7 @@ app.add_middleware(
     same_site="lax",
     max_age=60 * 60 * 24 * 60,
 )
+app.include_router(accounts_router)
 app.include_router(auth_router)
 app.include_router(shop_router)
 
