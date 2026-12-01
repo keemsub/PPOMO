@@ -8,6 +8,8 @@ const MS_PER_MINUTE = new URLSearchParams(location.search).has("fast") ? 1000 : 
 let WALK_KMH = 4.5; // 서버 설정(/api/config)으로 덮어써요
 
 const CHARACTERS = [
+  // 뽀모트립 대표 캐릭터 (그림은 pets.js의 saerok)
+  { id: "saerok", emoji: "🌱", name: "새록이", line: "걸을수록 새싹이 자라요" },
   { id: "turtle", emoji: "🐢", name: "거북이", line: "느려도 끝까지 가요" },
   { id: "snail", emoji: "🐌", name: "달팽이", line: "한 걸음씩, 천천히" },
   { id: "penguin", emoji: "🐧", name: "펭귄", line: "뒤뚱뒤뚱 산책 중" },
@@ -78,7 +80,7 @@ const store = {
   },
 };
 
-let character = CHARACTERS.find((c) => c.id === store.get("character", "turtle")) || CHARACTERS[0];
+let character = CHARACTERS.find((c) => c.id === store.get("character", "saerok")) || CHARACTERS[0];
 let styleIndex = Math.max(0, MAP_STYLES.findIndex((s) => s.id === store.get("mapLook", "cute")));
 // 걷기(walk)·비행기(fly)·기차(train)는 여정을 따로 저장해요. 바꿔도 다른 쪽 진행은 그대로예요.
 const FLIGHTS = JSON.parse($("flight-catalog").textContent);
@@ -1126,7 +1128,15 @@ function paintFigure(el) {
   }
   const back = el.classList.contains("walker-body") && streetOn();
   el.innerHTML = `${Avatar.svg(outfit, { back })}<span class="fig-pet"></span>`;
-  Pets.paint(el.querySelector(".fig-pet"), character);
+  Pets.paint(el.querySelector(".fig-pet"), character, petStage);
+}
+
+// 새록이의 새싹 단계: 0 새싹 → 1 봉오리 (집중 절반을 넘기면) → 2 꽃 (집중을 마치면)
+let petStage = 0;
+function setPetStage(stage) {
+  if (stage === petStage) return;
+  petStage = stage;
+  if (character.id === "saerok") renderCharacter();
 }
 
 function renderCharacter() {
@@ -1781,6 +1791,7 @@ function start() {
     durationMs: minutes * MS_PER_MINUTE,
     remainingMs: minutes * MS_PER_MINUTE,
   };
+  setPetStage(0);
   $("status").textContent = flying()
     ? `✈️ ${journey.name}행 비행기가 이륙했어요! 안전벨트를 매 주세요`
     : riding()
@@ -1820,6 +1831,7 @@ function stop() {
   ticker = null; // 멈춘 동안 캐릭터도 제자리에 있도록
   session = null;
   setMode("idle");
+  setPetStage(0);
   drawJourney();
   resetClock();
   document.title = "Pomotrip";
@@ -1862,6 +1874,7 @@ function tick() {
   $("ring-fill").style.strokeDashoffset = RING * (1 - progress);
   document.title = `${clock} · Pomotrip`;
 
+  setPetStage(progress >= 0.5 ? 1 : 0);
   if (session.remainingMs <= 0) finish();
 }
 
@@ -1873,6 +1886,7 @@ function finish() {
   saveJourney();
   session = null;
   setMode("idle");
+  setPetStage(2); // 집중을 마치면 새록이 머리에 꽃이 피어요
 
   const dayKey = `day:${new Date().toLocaleDateString("sv-SE")}`;
   const today = store.get(dayKey, { minutes: 0, meters: 0, sessions: 0 });
@@ -1905,7 +1919,7 @@ function finish() {
       : `${journey.name}까지 ${formatMinutes(Math.ceil(left / speedPerMin()))} 남았어요. 쉬고 나서 이어서 ${ride().verb}.`;
   } else {
     if (arrived) $("done-emoji").textContent = "🏁";
-    else Pets.paint($("done-emoji"), character);
+    else Pets.paint($("done-emoji"), character, 2);
     $("done-title").textContent = arrived ? `${journey.name} 도착!` : `${formatDistance(walked)} 걸었어요!`;
     $("done-text").textContent = arrived
       ? `${wagwa(character.name)} 함께 ${formatDistance(journey.route.distance_m)}를 걸어왔어요. 정말 수고했어요.`
