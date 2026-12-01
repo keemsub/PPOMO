@@ -461,6 +461,63 @@
    }
   },
   {
+   "id": "place-state",
+   "type": "symbol",
+   "source": "openmaptiles",
+   "source-layer": "place",
+   "paint": {
+    "text-color": "#8a6f86",
+    "text-halo-color": "#fffaf3",
+    "text-halo-width": 1.6
+   },
+   "minzoom": 4,
+   "maxzoom": 9.5,
+   "filter": [
+    "match",
+    [
+     "get",
+     "class"
+    ],
+    [
+     "state",
+     "province"
+    ],
+    true,
+    false
+   ],
+   "layout": {
+    "text-field": [
+     "coalesce",
+     [
+      "get",
+      "name:ko"
+     ],
+     [
+      "get",
+      "name"
+     ]
+    ],
+    "text-font": [
+     "Noto Sans Bold"
+    ],
+    "text-size": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     4,
+     12,
+     9,
+     16
+    ],
+    "text-max-width": 8,
+    "text-letter-spacing": 0.08
+   }
+  },
+  {
    "id": "place-city",
    "type": "symbol",
    "source": "openmaptiles",
@@ -471,7 +528,7 @@
     "text-halo-width": 1.6
    },
    "minzoom": 4,
-   "maxzoom": 12,
+   "maxzoom": 14.5,
    "filter": [
     "match",
     [
@@ -512,7 +569,9 @@
      4,
      11,
      10,
-     15
+     15,
+     14,
+     16
     ],
     "text-max-width": 8,
     "symbol-sort-key": [

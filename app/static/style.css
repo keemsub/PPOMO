@@ -362,11 +362,11 @@ button { cursor: pointer; border: none; background: none; }
 
 /* ---------- 지도 위 표시 ---------- */
 .walker { display: grid; justify-items: center; pointer-events: none; }
-.walker-body { font-size: 70px; line-height: 1; filter: drop-shadow(0 4px 3px rgb(0 0 0 / 25%)); }
+.walker-body { font-size: calc(70px * var(--walker-scale, 1)); line-height: 1; filter: drop-shadow(0 4px 3px rgb(0 0 0 / 25%)); }
 .walker-body.flip { transform: scaleX(-1); }
 .walking .walker-body { animation: hop 0.84s ease-in-out infinite alternate; }
 .walking .walker-body.flip { animation-name: hop-flip; }
-.walker-shadow { width: 38px; height: 9px; border-radius: 50%; background: rgb(0 0 0 / 18%); margin-top: -3px; }
+.walker-shadow { width: calc(38px * var(--walker-scale, 1)); height: calc(9px * var(--walker-scale, 1)); border-radius: 50%; background: rgb(0 0 0 / 18%); margin-top: -3px; }
 .pin { display: grid; justify-items: center; }
 .pin-bubble { background: white; border-radius: 14px; padding: 4px 10px; font-size: 0.8rem; font-weight: 800; box-shadow: var(--shadow); white-space: nowrap; max-width: 160px; overflow: hidden; text-overflow: ellipsis; }
 .pin-emoji { font-size: 30px; line-height: 1.1; }

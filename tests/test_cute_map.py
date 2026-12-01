@@ -45,3 +45,13 @@ def test_cute_style_keeps_only_big_place_names():
 def test_cute_style_is_served():
     res = TestClient(app).get("/static/map/cute.json")
     assert res.status_code == 200
+
+
+def test_zoomed_out_map_shows_province_and_city_names():
+    """지도를 축소해도 시·도 이름은 보여요."""
+    style = json.loads(STYLE.read_text(encoding="utf-8"))
+    layers = {layer["id"]: layer for layer in style["layers"]}
+    state = layers["place-state"]
+    assert "state" in state["filter"][2] and state["minzoom"] <= 5 and state["maxzoom"] >= 9
+    city = layers["place-city"]
+    assert {"city", "town"} <= set(city["filter"][2]) and city["maxzoom"] >= 14
