@@ -175,15 +175,32 @@ button { cursor: pointer; border: none; background: none; }
 .walking .arm-r { animation-direction: alternate; }
 .walking .avatar-svg { animation: bob 0.21s ease-in-out infinite alternate; }
 
+/* 오른쪽 위 꾸미기 버튼: 👕 꾸미기 + 가진 🐾 코인 */
 .coin-pill {
   height: 44px;
-  padding: 0 14px;
+  padding: 0 5px 0 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
   border-radius: 999px;
-  background: rgb(255 255 255 / 80%);
+  background: rgb(255 255 255 / 86%);
   box-shadow: var(--shadow);
   font-weight: 800;
-  font-variant-numeric: tabular-nums;
+  font-size: 0.92rem;
+  color: var(--ink);
   backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+.coin-pill:active { transform: scale(0.97); }
+.coin-pill-icon { font-size: 1.15rem; }
+.coin-pill-coins {
+  margin-left: 2px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: var(--mint-soft);
+  color: var(--mint-deep);
+  font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
 }
 
 .closet { margin-top: 18px; padding: 16px; border-radius: 22px; background: #fbf7f1; display: grid; gap: 12px; }
