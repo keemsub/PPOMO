@@ -7,6 +7,7 @@
 import json
 import logging
 import re
+from datetime import UTC, datetime
 from functools import lru_cache
 from typing import Annotated, Any
 
@@ -28,15 +29,15 @@ last_login: dict[str, str] = {}
 
 
 def _remember(provider: str, result: str, why: str = "") -> None:
-    from datetime import datetime, timezone
-
     last_login.clear()
     last_login.update(
         provider=provider,
         result=result,
         why=why,
-        at=datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC"),
+        at=datetime.now(UTC).strftime("%Y-%m-%d %H:%M:%S UTC"),
     )
+
+
 MAX_STATE_BYTES = 1_000_000  # 회원 한 명의 저장 상태는 1MB까지
 
 
