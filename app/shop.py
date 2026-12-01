@@ -1,4 +1,4 @@
-"""상점: 시즌 한정 아이템을 돈(원)으로 팔고, 쉬는 시간 광고 설정을 알려줘요.
+"""상점: 시즌 한정 배경을 돈(원)으로 팔고, 쉬는 시간 광고 설정을 알려줘요.
 
 흐름 (결제)
 1. 화면이 POST /api/shop/orders 로 "이 상품 살래요"라고 해요 → 주문 번호를 받아요 (아직 결제 전)
@@ -21,9 +21,9 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.auth import get_current_user
-from app.avatar import ITEMS, ITEMS_BY_ID
 from app.config import get_settings
 from app.db import Order, User, get_db
+from app.friends import BACKGROUNDS, BACKGROUNDS_BY_ID
 
 log = logging.getLogger("pomotrip.shop")
 router = APIRouter()
@@ -37,30 +37,25 @@ class Product:
     name: str
     icon: str
     krw: int
-    items: tuple[str, ...]  # 사면 갖게 되는 아이템들
+    items: tuple[str, ...]  # 사면 갖게 되는 배경들
     season: str = ""
     note: str = ""  # 상품 설명 한 줄 ({n} 같은 칸은 note_vars 값으로 채워요)
     note_vars: tuple[tuple[str, str], ...] = ()
 
 
 def _build_products() -> list[Product]:
-    paid = [i for i in ITEMS if i.krw > 0]
-    products = [
-        Product(
-            f"item:{i.id}", i.name, "🎨" if i.slot == "color" else i.icon, i.krw, (i.id,), i.season
-        )
-        for i in paid
-    ]
+    paid = [b for b in BACKGROUNDS if b.krw > 0]
+    products = [Product(f"item:{b.id}", b.name, "🎨", b.krw, (b.id,), b.season) for b in paid]
     winter = tuple(i.id for i in paid if i.season == "winter")
     if winter:
-        full = sum(ITEMS_BY_ID[i].krw for i in winter)
+        full = sum(BACKGROUNDS_BY_ID[i].krw for i in winter)
         products.insert(
             0,
             Product(
                 "bundle:winter",
-                "겨울 세트",
+                "겨울 배경 세트",
                 "🎁",
-                2900,
+                1500,
                 winter,
                 "winter",
                 "{n}개 모두 · 따로 사면 {full}원",

@@ -11,8 +11,8 @@ from pathlib import Path
 from fastapi.testclient import TestClient
 
 from app import accounts, places, shop, support
-from app.avatar import catalog
 from app.flights import catalog as flight_catalog
+from app.friends import catalog
 from app.i18n import browser_lang, dictionary, localize, tr
 from app.main import app
 from app.trains import catalog as train_catalog
@@ -21,7 +21,7 @@ APP = Path(__file__).resolve().parents[1] / "app"
 HANGUL = re.compile(r"[가-힣]")
 # 받침에 따라 붙이는 조사: 영어에서는 josa()가 빈칸을 돌려줘요
 PARTICLES = {"이", "가", "과", "와", "은", "는", "을", "를"}
-JS_FILES = ["app.js", "avatar.js", "pets.js", "sound.js", "ads.js", "support.js"]
+JS_FILES = ["app.js", "friends.js", "sound.js", "ads.js", "support.js"]
 DICT_TAG = re.compile(r'<script id="i18n-dict" type="application/json">(.*?)</script>', re.S)
 TEMPLATES = ["index.html", "_about.html", "_support_body.html", "support.html"]
 

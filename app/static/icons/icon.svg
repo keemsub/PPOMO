@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
-  <!-- 새록이: 뽀모트립 대표 캐릭터. 하얀 찹쌀떡 몸에 꽃이 핀 새싹 (그림은 app/static/pets.js와 같아요) -->
+  <!-- 새록이: 뽀모트립 대표 캐릭터. 하얀 찹쌀떡 몸에 꽃이 핀 새싹 (그림은 app/static/friends.js의 4단계와 비슷해요) -->
   <g transform="translate(1 2.5) scale(1.05)">
     <ellipse cx="60" cy="112" rx="30" ry="4.5" fill="#5a3a2a" opacity=".09"/>
     <ellipse cx="47" cy="107" rx="7" ry="4.5" fill="#fffaf1" stroke="#e2cdb5" stroke-width="2.4"/>
