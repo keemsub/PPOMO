@@ -67,7 +67,10 @@
     </button>
     <div class="top-actions">
       <button id="weather-chip" class="weather-chip" hidden></button>
-      <button id="btn-coins" class="coin-pill" aria-label="{{ _("발자국 코인, 꾸미기") }}">🐾 <span id="coin-count">0</span></button>
+      <button id="btn-coins" class="coin-pill" aria-label="{{ _("꾸미기 (발자국 코인)") }}">
+        <span class="coin-pill-icon" aria-hidden="true">👕</span><span class="coin-pill-label">{{ _("꾸미기") }}</span>
+        <span class="coin-pill-coins">🐾 <span id="coin-count">0</span></span>
+      </button>
     </div>
   </header>
 
@@ -198,7 +201,7 @@
     <nav class="drawer-panel" aria-label="{{ _("메뉴") }}">
       <div class="drawer-head">
         <img class="drawer-logo" src="/static/icons/icon.svg" alt="" width="36" height="36">
-        <div class="drawer-brand"><b>Pomotrip</b><small>{{ _("새록이와 집중 여행") }}</small></div>
+        <div class="drawer-brand"><b>Pomotrip</b></div>
         <button class="close" data-close="menu-drawer" aria-label="{{ _("메뉴 닫기") }}">✕</button>
       </div>
 
