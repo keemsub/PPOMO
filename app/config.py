@@ -63,10 +63,10 @@ class Settings(BaseSettings):
 
     # ---- 후원하기 (/support) ----
     # 사업자 등록 없이 받는 개인 송금 링크. 비우면 그 버튼이 안 보여요.
-    # 토스아이디 링크 (예: https://toss.me/pomotrip 또는 아이디만 pomotrip)
-    support_toss: str = ""
-    # 카카오페이 송금코드 링크 (예: https://qr.kakaopay.com/Ej8abc123)
+    # 카카오페이 송금코드 링크 (예: https://qr.kakaopay.com/Ej8abc123) — 기본으로 이걸 써요
     support_kakaopay: str = ""
+    # 토스아이디 링크 (토스아이디 서비스가 끝나서, 예전에 만든 링크가 있을 때만)
+    support_toss: str = ""
     # Ko-fi 페이지 (예: https://ko-fi.com/pomotrip 또는 이름만) — 해외 카드·PayPal
     support_kofi: str = ""
     # 후원 페이지 맨 위에 보일 한마디 (비우면 기본 문구)
