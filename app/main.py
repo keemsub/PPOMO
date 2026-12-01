@@ -42,9 +42,11 @@ from app.journey import (
     Router,
 )
 from app.places import (
+    FallbackPlaces,
     OverpassProvider,
     Place,
     PlaceProvider,
+    WikiNearbyProvider,
     outer_ring,
     pick_attraction,
     pick_destination,
@@ -119,7 +121,7 @@ def get_provider() -> IsochroneProvider:
 
 @lru_cache
 def get_place_provider() -> PlaceProvider:
-    return OverpassProvider()
+    return FallbackPlaces(OverpassProvider(), WikiNearbyProvider())
 
 
 @lru_cache
@@ -362,8 +364,11 @@ def attraction(
         except httpx.HTTPError:
             candidates = []  # 장소 검색이 실패해도 어딘가로는 떠나요.
     destination = pick_attraction(candidates, lat, lon, radius)
-    if destination.kind == "미지의 장소":
-        # 명소를 못 찾았으면 그 지점의 실제 지명(공원·건물·동네+길 이름)을 붙여요
+    # 명소를 못 찾았으면 그 지점의 실제 지명(공원·건물·동네+길 이름)을 붙여요.
+    # 바다·산 한가운데라 이름이 없으면 다른 방향으로 두 번 더 찾아봐요.
+    for _ in range(3):
+        if destination.kind != "미지의 장소":
+            break
         try:
             name = geocoder.reverse(destination.lat, destination.lon, lang=lang)
         except (httpx.HTTPError, AttributeError, ValueError):
@@ -371,6 +376,8 @@ def attraction(
         if name:
             destination.name = name
             destination.kind = "근처 장소"
+        else:
+            destination = pick_attraction([], lat, lon, radius)
     if lang == "en" and destination.name_en:
         destination.name = destination.name_en
     return {"destination": destination.to_dict(), "candidates": len(candidates), "km": km}

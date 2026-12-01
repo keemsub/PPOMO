@@ -21,7 +21,7 @@ def test_five_friends_and_saerok_is_free_default():
     assert len(FRIENDS) == 5
     assert FRIENDS[0].id == "saerok" and FRIENDS[0].price == 0
     assert len({f.id for f in FRIENDS}) == 5
-    assert all(f.price > 0 for f in FRIENDS[1:]), "새록이 말고는 코인으로 데려와요"
+    assert all(f.price > 0 for f in FRIENDS[1:]), "새록이 말고는 코인 가격이 있어요"
     # 토마토는 대표 캐릭터가 아니에요
     assert FRIENDS[0].id != "tomato"
 
@@ -81,3 +81,8 @@ def test_no_clothing_left():
     assert not (STATIC / "avatar.js").exists()
     app_js = (STATIC / "app.js").read_text()
     assert "Avatar." not in app_js and "outfit =" not in app_js
+
+
+def test_all_friends_are_open_for_now():
+    """지금은 모든 친구를 무료로 열어 뒀어요 (ALL_ITEMS_FREE)."""
+    assert catalog()["all_free"] is True

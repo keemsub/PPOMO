@@ -201,3 +201,51 @@ def test_overpass_gives_up_after_deadline():
     with pytest.raises(httpx.HTTPError):
         provider._ask_fast("q", head_start=0.05, deadline=0.3)
     assert _time.monotonic() - start < 0.8
+
+
+def test_wiki_backup_when_overpass_fails():
+    """Overpass가 실패하면 위키백과 근처 문서에서 이름 있는 곳을 골라요 (동네·도로 이름은 빼요)."""
+    from app.places import FallbackPlaces, WikiNearbyProvider
+
+    def handler(request):
+        assert request.url.params["list"] == "geosearch"
+        return httpx.Response(
+            200,
+            json={
+                "query": {
+                    "geosearch": [
+                        {"title": "덕수궁", "lat": 37.5658, "lon": 126.9751},
+                        {"title": "정동", "lat": 37.566, "lon": 126.972},
+                        {"title": "세종대로", "lat": 37.57, "lon": 126.977},
+                        {"title": "서울시립미술관 (서소문)", "lat": 37.564, "lon": 126.974},
+                    ]
+                }
+            },
+        )
+
+    wiki = WikiNearbyProvider(client=httpx.Client(transport=httpx.MockTransport(handler)))
+    places = FallbackPlaces(FakeAround(fail=True), wiki).find_around(*ORIGIN, 3000)
+    assert [p.name for p in places] == ["덕수궁", "서울시립미술관"]
+
+
+def test_overpass_result_skips_wiki():
+    from app.places import FallbackPlaces
+
+    class Boom:
+        def find_around(self, *a):
+            raise AssertionError("위키백과까지 갈 필요 없어요")
+
+    first = FakeAround([Place("경복궁", "성곽·궁궐", 37.5796, 126.9770)])
+    assert FallbackPlaces(first, Boom()).find_around(*ORIGIN, 3000)[0].name == "경복궁"
+
+
+def test_reverse_geocode_retries_other_directions():
+    class Flaky(FakeGeocoder):
+        calls = 0
+
+        def reverse(self, lat, lon, lang="ko"):
+            Flaky.calls += 1
+            return "남산공원" if Flaky.calls == 2 else None
+
+    dest = _get(FakeAround(fail=True), 3, Flaky()).json()["destination"]
+    assert dest["name"] == "남산공원" and dest["kind"] == "근처 장소"

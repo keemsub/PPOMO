@@ -362,11 +362,11 @@ button { cursor: pointer; border: none; background: none; }
 
 /* ---------- 지도 위 표시 ---------- */
 .walker { display: grid; justify-items: center; pointer-events: none; }
-.walker-body { font-size: 44px; line-height: 1; filter: drop-shadow(0 4px 3px rgb(0 0 0 / 25%)); }
+.walker-body { font-size: 70px; line-height: 1; filter: drop-shadow(0 4px 3px rgb(0 0 0 / 25%)); }
 .walker-body.flip { transform: scaleX(-1); }
 .walking .walker-body { animation: hop 0.84s ease-in-out infinite alternate; }
 .walking .walker-body.flip { animation-name: hop-flip; }
-.walker-shadow { width: 26px; height: 7px; border-radius: 50%; background: rgb(0 0 0 / 18%); margin-top: -3px; }
+.walker-shadow { width: 38px; height: 9px; border-radius: 50%; background: rgb(0 0 0 / 18%); margin-top: -3px; }
 .pin { display: grid; justify-items: center; }
 .pin-bubble { background: white; border-radius: 14px; padding: 4px 10px; font-size: 0.8rem; font-weight: 800; box-shadow: var(--shadow); white-space: nowrap; max-width: 160px; overflow: hidden; text-overflow: ellipsis; }
 .pin-emoji { font-size: 30px; line-height: 1.1; }
@@ -405,8 +405,8 @@ button { cursor: pointer; border: none; background: none; }
 .street-btn { font-size: 0.82rem; padding: 7px 12px; }
 .street-btn[aria-pressed="true"] { background: var(--mint-soft); color: var(--mint-deep); }
 /* 거리 시점: 캐릭터를 크게, 그림자를 넓게 */
-.street .walker-body { font-size: 76px; }
-.street .walker-shadow { width: 52px; height: 12px; margin-top: -6px; }
+.street .walker-body { font-size: 112px; }
+.street .walker-shadow { width: 70px; height: 14px; margin-top: -10px; }
 /* ---------- 아래 탭 ---------- */
 .tabbar {
   position: fixed;
