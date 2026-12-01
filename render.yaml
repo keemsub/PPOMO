@@ -42,6 +42,9 @@ services:
         sync: false
       - key: GOATCOUNTER_CODE
         sync: false
+      # 구글 애널리틱스(GA4) 측정 ID, 예: G-ABC123XYZ (docs/ga4-guide.md)
+      - key: GA_MEASUREMENT_ID
+        sync: false
       - key: GOOGLE_SITE_VERIFICATION
         sync: false
       - key: NAVER_SITE_VERIFICATION

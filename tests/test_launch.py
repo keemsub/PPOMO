@@ -82,6 +82,29 @@ def test_bad_goatcounter_code_is_ignored(monkeypatch):
     assert "goatcounter.com" not in client.get("/").text
 
 
+def test_ga4_off_by_default():
+    assert "googletagmanager.com" not in client.get("/").text
+    assert "Google 애널리틱스" not in client.get("/privacy").text
+
+
+def test_ga4_when_set(monkeypatch):
+    import app.main as main
+
+    monkeypatch.setattr(main, "get_settings", lambda: Settings(ga_measurement_id=" g-abc123xyz "))
+    html = client.get("/").text
+    assert "https://www.googletagmanager.com/gtag/js?id=G-ABC123XYZ" in html
+    assert 'gtag("config", "G-ABC123XYZ")' in html
+    assert "Google 애널리틱스" in client.get("/privacy").text
+
+
+def test_bad_ga4_id_is_ignored(monkeypatch):
+    import app.main as main
+
+    for bad in ('G-x"><script>', "UA-12345-1", "ABC"):
+        monkeypatch.setattr(main, "get_settings", lambda bad=bad: Settings(ga_measurement_id=bad))
+        assert "googletagmanager.com" not in client.get("/").text
+
+
 def test_robots_and_sitemap():
     robots = client.get("/robots.txt").text
     assert "Disallow: /api/" in robots
