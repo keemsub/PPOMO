@@ -21,6 +21,15 @@ def test_contact_email_shows_when_set(monkeypatch):
     assert "hello@example.com" in client.get("/privacy").text
 
 
+def test_inquiries_go_to_email_not_github():
+    # 문의는 GitHub 이슈 대신 이메일로 받아요 (기본값 keemsub@gmail.com)
+    for path in ("/privacy", "/terms", "/support", "/"):
+        html = client.get(path).text
+        assert 'href="mailto:keemsub@gmail.com' in html, path
+        assert "/issues" not in html, path
+    assert Settings(contact_email="  ").contact_email == "keemsub@gmail.com"
+
+
 def test_service_worker_served_from_root():
     res = client.get("/sw.js")
     assert res.status_code == 200

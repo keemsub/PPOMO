@@ -24,7 +24,7 @@ services:
         sync: false
       - key: GOOGLE_CLIENT_SECRET
         sync: false
-      # 개인정보처리방침·이용약관에 보일 문의 이메일
+      # 문의 이메일 (비워 두면 keemsub@gmail.com)
       - key: CONTACT_EMAIL
         sync: false
       # 구글 플레이 앱 연결 (docs/launch-guide.md 참고)

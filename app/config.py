@@ -7,7 +7,10 @@ API 키 같은 비밀값은 코드에 직접 쓰지 말고 .env 파일에 넣으
 import re
 from functools import lru_cache
 
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+DEFAULT_CONTACT_EMAIL = "keemsub@gmail.com"
 
 
 class Settings(BaseSettings):
@@ -32,8 +35,8 @@ class Settings(BaseSettings):
     google_client_secret: str = ""
 
     # ---- 출시 ----
-    # 문의 받을 이메일 (개인정보처리방침·이용약관에 보여요)
-    contact_email: str = ""
+    # 문의 받을 이메일 (메뉴·후원·약관에 보여요). Render의 CONTACT_EMAIL로 바꿀 수 있어요
+    contact_email: str = DEFAULT_CONTACT_EMAIL
     # 구글 플레이 앱(TWA) 연결용: 앱 패키지 이름과 서명 인증서 SHA-256 지문
     android_package: str = ""
     android_sha256: str = ""
@@ -71,6 +74,12 @@ class Settings(BaseSettings):
     support_kofi: str = ""
     # 후원 페이지 맨 위에 보일 한마디 (비우면 기본 문구)
     support_message: str = ""
+
+    @field_validator("contact_email")
+    @classmethod
+    def _contact_email(cls, value: str) -> str:
+        # Render에 빈 칸으로 넣어 둬도 기본 이메일이 보이게 해요
+        return value.strip() or DEFAULT_CONTACT_EMAIL
 
     def ga_id(self) -> str:
         """올바른 모양(G-로 시작)일 때만 측정 ID를 돌려줘요. 잘못 넣으면 빈 값."""
