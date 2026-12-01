@@ -771,10 +771,10 @@ button { cursor: pointer; border: none; background: none; }
 .ad-label { justify-self: start; font-size: 0.72rem; font-weight: 800; color: var(--muted); background: #f3eee7; border-radius: 6px; padding: 2px 8px; }
 .ad-stage { position: relative; overflow: hidden; border-radius: 20px; padding: 46px 16px 30px; background: linear-gradient(180deg, #2c3570, #6a6fb3 70%, #f2b8a8); color: #f8f5ff; }
 .ad-moon { position: absolute; top: 12px; right: 20px; font-size: 28px; }
-.ad-cloud { position: absolute; font-size: 26px; opacity: 0.85; animation: drift 9s linear infinite; }
+.ad-cloud { position: absolute; font-size: 26px; opacity: 0.85; animation: ad-drift 9s linear infinite; }
 .ad-cloud.c1 { top: 18px; left: -30px; }
 .ad-cloud.c2 { top: 54px; left: -30px; animation-delay: -4.5s; font-size: 20px; }
-@keyframes drift { to { transform: translateX(420px); } }
+@keyframes ad-drift { to { transform: translateX(420px); } }
 .ad-copy { font-weight: 800; font-size: 1.1rem; }
 .ad-sub { font-size: 0.8rem; opacity: 0.8; margin-top: 6px; }
 .ad-progress { height: 6px; border-radius: 999px; background: #f1ebe3; overflow: hidden; }
