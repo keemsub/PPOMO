@@ -2334,7 +2334,8 @@ async function syncNow() {
 
 // 로그아웃하면 이 기기에서 계정 기록(코인·옷·여정·통계)을 지워요. 다음 사람이 이어 쓰지 않게요.
 // 지도 모양·소리 같은 기기 설정은 남겨요. 기록은 서버에 있어서 다시 로그인하면 돌아와요.
-const ACCOUNT_KEYS = ["journey", "flight", "train", "coins", "owned", "paidItems", "outfit", "character", "minutes", "travelMode", "syncedRev"];
+// owner = 이 기기에 저장된 기록이 어느 회원 것인지 (회원 번호)
+const ACCOUNT_KEYS = ["journey", "flight", "train", "coins", "owned", "paidItems", "outfit", "character", "minutes", "travelMode", "syncedRev", "owner"];
 function clearAccountData() {
   clearTimeout(syncTimer);
   try {
@@ -2430,6 +2431,17 @@ async function initAccount() {
     if (loginResult === "1") $("status").textContent = "로그인이 저장되지 않았어요. 앱 대신 브라우저에서 다시 시도해 주세요.";
     return;
   }
+  if (store.get("owner", null) !== me.user.id) {
+    // 이 기기의 기록이 다른 사람(또는 로그인 전) 것이면: 코인·아이템·여정을 섞지 않고
+    // 비운 다음, 이 회원의 서버 기록으로 바꿔요. 새 회원은 0코인부터 시작해요.
+    clearAccountData();
+    const quiet = { sync: false };
+    if (me.state) applyState(me.state);
+    store.set("syncedRev", me.rev, quiet);
+    store.set("owner", me.user.id, quiet);
+    location.reload();
+    return;
+  }
   if (me.state && me.rev !== store.get("syncedRev", 0)) {
     // 다른 기기에서 저장한 최신 기록이 있으면 그걸로 바꾸고 다시 그려요.
     applyState(me.state);
@@ -2437,7 +2449,7 @@ async function initAccount() {
     location.reload();
     return;
   }
-  if (!me.state) syncNow(); // 처음 로그인: 지금까지의 기록을 계정에 올려요
+  if (!me.state) syncNow(); // 새 회원: 빈 기록(0코인)으로 계정을 시작해요
   $("status").textContent = `${me.user.nickname || "걷는 친구"}님, 오늘도 같이 걸어요`;
 }
 
