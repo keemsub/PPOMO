@@ -45,9 +45,9 @@ services:
       - key: NAVER_SITE_VERIFICATION
         sync: false
       # ☕ 후원하기 페이지 링크 (docs/support-guide.md, 모두 선택. 비우면 그 버튼만 숨겨요)
-      - key: SUPPORT_TOSS
-        sync: false
       - key: SUPPORT_KAKAOPAY
+        sync: false
+      - key: SUPPORT_TOSS
         sync: false
       - key: SUPPORT_KOFI
         sync: false

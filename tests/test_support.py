@@ -23,6 +23,18 @@ def test_only_configured_methods_show():
     assert methods(Settings()) == []
     found = methods(Settings(support_toss="pomotrip", support_kofi="ko-fi.com/pomo"))
     assert [m.key for m in found] == ["toss", "kofi"]
+    # 카카오페이가 있으면 맨 위
+    found = methods(Settings(support_toss="pomotrip", support_kakaopay="qr.kakaopay.com/Ej8"))
+    assert [m.key for m in found] == ["kakaopay", "toss"]
+
+
+def test_kakaopay_page_copies_amount(monkeypatch):
+    monkeypatch.setattr(
+        support, "get_settings", lambda: Settings(support_kakaopay="https://qr.kakaopay.com/Ej8")
+    )
+    html = client.get("/support").text
+    assert 'href="https://qr.kakaopay.com/Ej8"' in html
+    assert "금액이 복사돼요" in html
 
 
 def test_page_without_links_says_preparing(monkeypatch):

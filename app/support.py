@@ -1,7 +1,7 @@
 """☕ 후원하기 페이지 (/support).
 
 사업자 등록 없이 개인이 무료로 받을 수 있는 송금 링크로 연결만 해요.
-돈은 우리 서버를 거치지 않고, 토스·카카오페이·Ko-fi 화면에서 바로 오가요.
+돈은 우리 서버를 거치지 않고, 카카오페이·Ko-fi(·토스) 화면에서 바로 오가요.
 링크는 Render → Environment 에 붙여 넣으면 바로 켜져요 (docs/support-guide.md).
 """
 
@@ -82,10 +82,13 @@ def kofi_url(raw: str) -> str:
 def methods(settings: Settings) -> list[Method]:
     """환경 변수에 링크가 들어 있는 송금 방법만 보여 줘요."""
     found = []
-    if url := toss_url(settings.support_toss):
-        found.append(Method("toss", "토스로 보내기", "금액이 미리 채워져요", url, True))
     if url := kakaopay_url(settings.support_kakaopay):
-        found.append(Method("kakaopay", "카카오페이로 보내기", "금액은 직접 입력해요", url, False))
+        hint = "누르면 금액이 복사돼요 · 붙여 넣어 보내기"
+        found.append(Method("kakaopay", "카카오페이로 보내기", hint, url, False))
+    if url := toss_url(
+        settings.support_toss
+    ):  # 토스아이디는 신규 가입이 끝났어요. 이미 있는 사람만
+        found.append(Method("toss", "토스로 보내기", "금액이 미리 채워져요", url, True))
     if url := kofi_url(settings.support_kofi):
         found.append(Method("kofi", "Ko-fi로 보내기", "해외 카드 · PayPal", url, False))
     return found

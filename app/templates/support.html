@@ -55,6 +55,7 @@
     .method-kofi .logo { background: #ff5e5b; color: white; }
     .total { text-align: center; margin: 18px 0 12px; color: var(--muted); font-size: 0.9rem; }
     .total b { color: var(--ink); font-size: 1.15rem; }
+    .copied { margin-top: 12px; text-align: center; color: var(--mint-deep); font-weight: 700; font-size: 0.88rem; }
     .soon { background: white; border-radius: 18px; padding: 16px; text-align: center; color: var(--muted); font-size: 0.9rem; box-shadow: var(--shadow); }
     .notes { margin-top: 26px; background: #f7f1e9; border-radius: 18px; padding: 16px 18px; font-size: 0.86rem; color: #6f675e; }
     .notes ul { margin: 6px 0 0; padding-left: 18px; }
@@ -107,6 +108,7 @@
       </a>
       {% endfor %}
     </div>
+    <p id="copied" class="copied" role="status" hidden></p>
     {% else %}
     <p class="soon">후원 창구를 준비하고 있어요 🌱<br>마음만으로도 정말 고마워요!</p>
     {% endif %}
@@ -144,6 +146,19 @@
     }
     radios.forEach((r) => r.addEventListener("change", update));
     update();
+
+    // 카카오페이 송금코드는 금액을 미리 채울 수 없어서, 누를 때 금액(숫자만)을 복사해 둬요.
+    // 송금 화면 금액 칸에 붙여 넣기만 하면 돼요.
+    document.querySelectorAll('.method[data-method="kakaopay"]').forEach((a) => {
+      a.addEventListener("click", () => {
+        const picked = document.querySelector('input[name="tier"]:checked');
+        if (!picked) return;
+        try { navigator.clipboard && navigator.clipboard.writeText(picked.value).catch(() => {}); } catch (e) {}
+        const note = document.getElementById("copied");
+        note.textContent = "✓ " + won(picked.value) + "을 복사했어요. 금액 칸에 붙여 넣어 주세요";
+        note.hidden = false;
+      });
+    });
 
     // 방문 통계(GoatCounter)가 켜져 있으면 어떤 방법을 눌렀는지만 세요 (금액·개인정보 없음).
     document.querySelectorAll(".method").forEach((a) => a.addEventListener("click", () => {
