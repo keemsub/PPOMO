@@ -1265,10 +1265,19 @@ const won = (n) => `${n.toLocaleString()}원`;
 // 배경색 아이템은 icon이 색 코드라서 글자로 보여줄 땐 🎨로 바꿔요.
 const iconOf = (item) => (item?.slot === "color" ? "🎨" : item?.icon || "");
 
-// 무료 방문 통계(GoatCounter)를 켜 두었다면 상점·광고 이벤트 수를 세요. 개인 정보는 안 보내요.
-function track(name) {
+// 방문 통계(GoatCounter, 구글 애널리틱스)를 켜 두었다면 주요 행동 횟수를 세요. 개인 정보는 안 보내요.
+// 이름은 "buy-done/상품" 처럼 써요. GA4에는 buy_done 이벤트 + item=상품 으로 가요.
+function track(name, params = {}) {
   try {
     window.goatcounter?.count?.({ path: `event/${name}`, title: name, event: true });
+  } catch {
+    // 통계가 꺼져 있으면 그냥 넘어가요
+  }
+  try {
+    if (typeof window.gtag !== "function") return;
+    const [event, ...rest] = name.split("/");
+    const extra = rest.length ? { item: rest.join("/") } : {};
+    window.gtag("event", event.replaceAll("-", "_"), { ...extra, ...params });
   } catch {
     // 통계가 꺼져 있으면 그냥 넘어가요
   }
@@ -1685,6 +1694,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function randomDestination() {
   closeModal("dest-modal");
+  track("random-landmark");
   if (!pickIsFresh()) prefetchAttraction();
   const pick = nextPick;
   nextPick = null;
@@ -1779,6 +1789,7 @@ function start() {
     : riding()
       ? `🚄 ${journey.name}행 열차가 출발했어요!`
       : `${iga(character.name)} 출발했어요! ${character.line}`;
+  track("focus-start", { minutes, mode: travelMode });
   // 시작하면 바로 지도에서 캐릭터가 걸어가는 모습을 봐요 (타이머는 지도 위 카드에)
   setView("map");
   resume();
@@ -1874,6 +1885,7 @@ function finish() {
   store.set(dayKey, today);
 
   const arrived = journey.walked_m >= journey.route.distance_m - 1;
+  track("focus-complete", { minutes, mode: travelMode, arrived });
   // 비행은 걷기와 같은 시간이면 같은 코인을 받아요 (1분 = 걸어서 75m 몫)
   const coinMeters = riding() ? (walked / speedPerMin()) * ((WALK_KMH * 1000) / 60) : walked;
   const earned = Math.floor(coinMeters / CATALOG.meters_per_coin) + (arrived ? CATALOG.arrival_bonus : 0);

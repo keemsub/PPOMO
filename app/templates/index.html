@@ -21,6 +21,16 @@
   <meta name="twitter:card" content="summary_large_image">
   {% if google_verify %}<meta name="google-site-verification" content="{{ google_verify }}">{% endif %}
   {% if naver_verify %}<meta name="naver-site-verification" content="{{ naver_verify }}">{% endif %}
+  {% if ga_id %}
+  <!-- 구글 애널리틱스(GA4): 방문자 수, 재방문(리텐션), 주요 행동 횟수 -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id={{ ga_id }}"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag("js", new Date());
+    gtag("config", "{{ ga_id }}");
+  </script>
+  {% endif %}
   <!-- 휴대폰 홈 화면에 앱처럼 추가하기 위한 설정 -->
   <link rel="manifest" href="/static/manifest.webmanifest">
   <link rel="icon" type="image/svg+xml" href="/static/icons/icon.svg">

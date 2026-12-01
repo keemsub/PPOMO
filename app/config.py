@@ -4,6 +4,7 @@ API 키 같은 비밀값은 코드에 직접 쓰지 말고 .env 파일에 넣으
 .env 파일은 .gitignore에 들어 있어서 GitHub에 올라가지 않습니다.
 """
 
+import re
 from functools import lru_cache
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -45,6 +46,8 @@ class Settings(BaseSettings):
     site_url: str = ""
     # 무료 방문 통계 GoatCounter의 코드 (https://코드.goatcounter.com). 비우면 통계를 안 모아요.
     goatcounter_code: str = ""
+    # 구글 애널리틱스(GA4) 측정 ID (예: G-ABC123XYZ). 비우면 GA4 스크립트를 아예 안 불러요.
+    ga_measurement_id: str = ""
     # 구글 서치 콘솔, 네이버 서치어드바이저 소유 확인용 HTML 태그의 content 값
     google_site_verification: str = ""
     naver_site_verification: str = ""
@@ -60,6 +63,11 @@ class Settings(BaseSettings):
     adsense_client: str = ""  # 예: ca-pub-1234567890 (구글 애드센스 승인 후)
     ad_daily_limit: int = 3  # 하루에 광고로 받을 수 있는 선물 수
     ad_seconds: int = 15  # 광고(자리)를 끝까지 봐야 하는 시간(초)
+
+    def ga_id(self) -> str:
+        """올바른 모양(G-로 시작)일 때만 측정 ID를 돌려줘요. 잘못 넣으면 빈 값."""
+        ga = self.ga_measurement_id.strip().upper()
+        return ga if re.fullmatch(r"G-[A-Z0-9]{4,20}", ga) else ""
 
     def login_providers(self) -> list[str]:
         providers = []

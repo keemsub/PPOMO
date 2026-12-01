@@ -110,6 +110,7 @@ def index(request: Request):
             "trains": train_catalog(),
             "site_url": site_url(request),
             "goatcounter": goatcounter if re.fullmatch(r"[a-z0-9-]+", goatcounter) else "",
+            "ga_id": settings.ga_id(),
             "google_verify": settings.google_site_verification,
             "naver_verify": settings.naver_site_verification,
         },
@@ -148,6 +149,7 @@ def _legal_context() -> dict:
     return {
         "contact_email": settings.contact_email,
         "analytics": bool(settings.goatcounter_code),
+        "ga": bool(settings.ga_id()),
         "updated": "2026년 11월 28일",
     }
 
