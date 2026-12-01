@@ -875,6 +875,8 @@ button { cursor: pointer; border: none; background: none; }
 .menu-item:active { background: white; }
 .menu-item + .menu-item { border-top: 1px solid rgb(255 255 255 / 70%); }
 .menu-icon { width: 30px; text-align: center; font-size: 1.2rem; }
+a.menu-item { text-decoration: none; }
+.menu-sub { display: block; font-weight: 500; font-size: 0.78rem; color: var(--muted); }
 .menu-go { margin-left: auto; color: var(--muted); font-size: 1.2rem; }
 
 .support-sheet { background: #fff8f0; }

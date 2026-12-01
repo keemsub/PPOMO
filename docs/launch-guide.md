@@ -47,7 +47,7 @@ Render 무료 요금제는 15분 동안 아무도 안 쓰면 서버가 잠들어
    Render → **Settings → Custom Domains → Add**에 입력한 뒤 안내대로 DNS를 넣어요.
    - 도메인을 바꾸면 **구글 로그인 설정의 Redirect URI**에도 새 주소를 추가해야 해요
      (`https://새도메인/auth/google/callback`).
-3. Render → **Environment**에 `CONTACT_EMAIL`(문의 받을 이메일)을 넣어요. 약관 페이지에 보여요.
+3. Render → **Environment**에 `CONTACT_EMAIL`(문의 받을 이메일)을 넣으면 바뀌어요. 비워 두면 keemsub@gmail.com 이 메뉴·후원·약관 페이지에 보여요.
 
 ### 로그인 마무리 점검 🙋
 - **Google Cloud → OAuth 동의 화면 → 게시 상태**가 '테스트'면 등록한 테스트 사용자 100명만 로그인돼요.
