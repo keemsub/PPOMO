@@ -174,3 +174,30 @@ def test_overpass_asks_mirrors_when_primary_is_slow():
     places = provider._ask_fast("q", head_start=0.1)
     assert [p.name for p in places] == ["빠른 공원"]
     assert _time.monotonic() - start < 0.9
+
+
+def test_attraction_borrows_wider_cached_list():
+    from app.main import _ATTRACTION_CACHE
+
+    near = Place("경복궁", "성곽·궁궐", 37.5796, 126.9770)  # 약 1.5km
+    far = Place("북한산", "산봉우리", 37.6588, 126.9779)  # 약 10km
+    fake = FakeAround([near, far])
+    _get(fake, 12)
+    assert len(_ATTRACTION_CACHE) == 1
+    fake.fail = True  # 3km 뽑기는 12km 목록을 빌려 써서 서버에 묻지 않아요
+    for _ in range(5):
+        assert _get(fake, 3).json()["destination"]["name"] == "경복궁"
+
+
+def test_overpass_gives_up_after_deadline():
+    import time as _time
+
+    def handler(request):
+        _time.sleep(1.0)
+        return httpx.Response(200, json={"elements": []})
+
+    provider = OverpassProvider(client=httpx.Client(transport=httpx.MockTransport(handler)))
+    start = _time.monotonic()
+    with pytest.raises(httpx.HTTPError):
+        provider._ask_fast("q", head_start=0.05, deadline=0.3)
+    assert _time.monotonic() - start < 0.8

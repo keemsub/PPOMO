@@ -243,6 +243,23 @@ def trip(
 
 
 _ATTRACTION_CACHE: dict[tuple, tuple[float, list]] = {}
+_ATTRACTION_TTL = 6 * 3600
+
+
+def _cached_attractions(key: tuple) -> list[Place] | None:
+    """같은 동네에서 찾아 둔 명소 목록. 같은 거리가 없으면 더 넓게 찾아 둔 목록을 빌려 써요.
+    (예: 5km로 찾아 둔 게 있으면 3km 뽑기는 서버에 묻지 않고 바로. 고를 때 3km 밖은 빠져요.)"""
+    now = time.monotonic()
+    lat, lon, radius = key
+    best = None
+    for (c_lat, c_lon, c_radius), (at, places) in _ATTRACTION_CACHE.items():
+        if (c_lat, c_lon) != (lat, lon) or c_radius < radius or now - at >= _ATTRACTION_TTL:
+            continue
+        if best is None or c_radius < best[0]:
+            best = (c_radius, places)
+    if best is None:
+        return None
+    return [Place(p.name, p.kind, p.lat, p.lon) for p in best[1]]
 
 
 @app.get("/api/attraction")
@@ -257,9 +274,9 @@ def attraction(
     radius = round(km * 1000)
     # 같은 동네(약 1km)·같은 거리면 6시간 동안 찾아 둔 명소 목록을 다시 써요 → 두 번째부터는 즉시
     key = (round(lat, 2), round(lon, 2), radius)
-    cached = _ATTRACTION_CACHE.get(key)
-    if cached and time.monotonic() - cached[0] < 6 * 3600:
-        candidates = [Place(p.name, p.kind, p.lat, p.lon) for p in cached[1]]
+    cached = _cached_attractions(key)
+    if cached is not None:
+        candidates = cached
     else:
         try:
             candidates = places.find_around(lat, lon, radius)

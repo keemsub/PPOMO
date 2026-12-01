@@ -293,6 +293,25 @@
   </div>
 
   <!-- 집중 끝 -->
+  <!-- 🎲 명소 뽑는 동안 보여 주는 로딩 창 -->
+  <div id="pick-loading" class="modal center pick-loading" hidden role="status" aria-live="polite">
+    <div class="modal-card pick-card">
+      <div class="pick-scene" aria-hidden="true">
+        <span class="pick-globe">🗺️</span>
+        <span class="pick-dice">🎲</span>
+        <span class="pick-steps"><i>🐾</i><i>🐾</i><i>🐾</i></span>
+      </div>
+      <p id="pick-title" class="modal-title">명소를 고르는 중이에요</p>
+      <p id="pick-text" class="muted small"></p>
+      <ol class="pick-progress">
+        <li id="pick-step-find">주변 명소 찾기</li>
+        <li id="pick-step-pick">하나 뽑기</li>
+        <li id="pick-step-route">가는 길 그리기</li>
+      </ol>
+      <button id="pick-cancel" class="text-btn" type="button">그만두기</button>
+    </div>
+  </div>
+
   <div id="done-modal" class="modal center" hidden>
     <div class="modal-card done">
       <div id="done-emoji" class="done-emoji">🏁</div>

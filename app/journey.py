@@ -105,6 +105,7 @@ class NominatimGeocoder:
                     "zoom": 17,
                     "accept-language": "ko",
                 },
+                timeout=3,  # 이름 붙이기는 덤이라 오래 기다리지 않아요
             )
             self._last = time.monotonic()
         response.raise_for_status()
